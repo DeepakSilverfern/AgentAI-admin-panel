@@ -31,4 +31,31 @@ describe('LoginForm', () => {
     await fillAndSubmit();
     expect(await screen.findByRole('alert')).toHaveTextContent('This account can’t use the admin panel');
   });
+
+  it('asks which property to manage when the account has several', async () => {
+    const fetchMock = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 'PROPERTY_REQUIRED',
+              message: 'Choose the property to manage.',
+              details: { properties: [{ id: 'p1', name: 'Marina Crest Residences' }, { id: 'p2', name: 'Palm View Towers' }] },
+            },
+          }),
+          { status: 400 },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ user: {} }), { status: 200 }));
+    render(<LoginForm next="/" />);
+    await fillAndSubmit();
+    const select = await screen.findByRole('combobox', { name: 'Property' });
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    await userEvent.selectOptions(select, 'p2');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    const body = JSON.parse((fetchMock.mock.calls[1]![1] as RequestInit).body as string);
+    expect(body).toMatchObject({ email: 'admin@marinacrest.test', propertyId: 'p2' });
+    expect(replace).toHaveBeenCalledWith('/');
+  });
 });

@@ -6,6 +6,7 @@ import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 
 export const ROLE_REFUSED_MESSAGE = 'This account can’t use the admin panel. Residents sign in to the Resident app.';
 
@@ -20,6 +21,9 @@ export function LoginForm({ next, initialError }: LoginFormProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [busy, setBusy] = useState(false);
+  /** Filled when the account can sign in to several properties and must pick one. */
+  const [properties, setProperties] = useState<Array<{ id: string; name: string }>>([]);
+  const [propertyId, setPropertyId] = useState('');
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -29,11 +33,19 @@ export function LoginForm({ next, initialError }: LoginFormProps) {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, propertyId: propertyId || undefined }),
       });
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-        setError(body?.error?.message ?? 'Couldn’t sign you in. Try again.');
+        const body = (await res.json().catch(() => null)) as {
+          error?: { code?: string; message?: string; details?: { properties?: Array<{ id: string; name: string }> } };
+        } | null;
+        const choices = body?.error?.code === 'PROPERTY_REQUIRED' ? (body.error.details?.properties ?? []) : [];
+        if (choices.length) {
+          setProperties(choices);
+          setError(null);
+        } else {
+          setError(body?.error?.message ?? 'Couldn’t sign you in. Try again.');
+        }
         setBusy(false);
         return;
       }
@@ -64,7 +76,23 @@ export function LoginForm({ next, initialError }: LoginFormProps) {
           required
         />
       </FormField>
-      <Button type="submit" variant="primary" className="mt-4 w-full" disabled={busy || !email || !password}>
+      {properties.length > 0 && (
+        <FormField label="Property" hint="This account can manage more than one property.">
+          <Select
+            placeholder="Choose a property"
+            value={propertyId}
+            onChange={(e) => setPropertyId(e.target.value)}
+            options={properties.map((p) => ({ value: p.id, label: p.name }))}
+            required
+          />
+        </FormField>
+      )}
+      <Button
+        type="submit"
+        variant="primary"
+        className="mt-4 w-full"
+        disabled={busy || !email || !password || (properties.length > 0 && !propertyId)}
+      >
         {busy ? 'Signing in…' : 'Sign in'}
       </Button>
     </form>

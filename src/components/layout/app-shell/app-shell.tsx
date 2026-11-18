@@ -9,7 +9,7 @@ import { TopBar } from '../top-bar';
 
 export interface AppShellProps {
   userName: string;
-  property: { current: string; options: PropertyOption[]; onChange: (id: string) => void };
+  property: { current: string; options: PropertyOption[]; onChange: (id: string) => void; disabled?: boolean };
   nav: { items: NavItem[]; currentHref: string };
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
@@ -51,7 +51,7 @@ export function AppShell({
             Live updates paused
           </Pill>
         )}
-        <PropertySwitcher properties={property.options} currentId={property.current} onChange={property.onChange} />
+        <PropertySwitcher properties={property.options} currentId={property.current} onChange={property.onChange} disabled={property.disabled} />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         <MuteToggle muted={muted} onToggle={onToggleMute} disabled={muteDisabled} />
         <Button onClick={onSignOut} title={`Signed in as ${userName}`}>

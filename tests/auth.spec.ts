@@ -7,11 +7,24 @@ const supervisor = process.env.E2E_SUPERVISOR_EMAIL ?? 'karan@marinacrest.test';
 
 test.skip(!password, 'Set E2E_PASSWORD to the backend SEED_PASSWORD');
 
+const HOME_PROPERTY = process.env.E2E_PROPERTY_NAME ?? 'Marina Crest Residences';
+
 async function login(page: Page, email: string) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  // Accounts with several properties are asked to pick one.
+  const picker = page.getByRole('combobox', { name: 'Property' });
+  const outcome = await Promise.race([
+    picker.waitFor().then(() => 'picker' as const),
+    page.waitForURL((url) => url.pathname !== '/login').then(() => 'done' as const),
+    page.getByRole('alert').filter({ hasText: /\S/ }).first().waitFor().then(() => 'error' as const),
+  ]).catch(() => 'done' as const);
+  if (outcome === 'picker') {
+    await picker.selectOption({ label: HOME_PROPERTY });
+    await page.getByRole('button', { name: 'Sign in' }).click();
+  }
 }
 
 test('signed-out visitors are sent to login', async ({ page }) => {
@@ -22,6 +35,8 @@ test('signed-out visitors are sent to login', async ({ page }) => {
 test('property admin sees the admin shell', async ({ page, context }) => {
   await login(page, admin);
   await expect(page.getByRole('heading', { level: 1, name: 'Community overview' })).toBeVisible();
+  // Property name comes from GET /v1/me.
+  await expect(page.getByRole('navigation', { name: 'Admin' })).toContainText(HOME_PROPERTY);
 
   const nav = page.getByRole('navigation', { name: 'Admin' });
   for (const label of ['Dashboard', 'AI Agent Centre', 'Approvals', 'Maintenance', 'Community policies', 'Properties & Units', 'Residents', 'Audit log']) {
@@ -90,4 +105,23 @@ test('wrong password shows an error', async ({ page }) => {
   await page.getByLabel('Password').fill('not-the-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Email or password is incorrect.' })).toBeVisible();
+});
+
+test('property switcher moves the session to another property', async ({ page }) => {
+  await login(page, admin);
+  await expect(page.getByRole('heading', { level: 1, name: 'Community overview' })).toBeVisible();
+  const switcher = page.getByRole('combobox', { name: 'Property' });
+  test.skip((await switcher.count()) === 0, 'Admin has only one property in this database');
+  const other = (await switcher.locator('option').allTextContents()).find((name) => name !== HOME_PROPERTY)!;
+  const nav = page.getByRole('navigation', { name: 'Admin' });
+
+  await switcher.selectOption({ label: other });
+  await expect(nav).toContainText(other);
+  await expect(switcher.locator('option:checked')).toHaveText(other);
+  await page.reload();
+  await expect(nav).toContainText(other);
+
+  // Switch back so later runs start from the home property.
+  await page.getByRole('combobox', { name: 'Property' }).selectOption({ label: HOME_PROPERTY });
+  await expect(nav).toContainText(HOME_PROPERTY);
 });

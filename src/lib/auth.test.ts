@@ -23,3 +23,31 @@ describe('auth role gating', () => {
     expect(homeScreen(['resident_tenant'])).toBeNull();
   });
 });
+
+describe('adminProperties', () => {
+  const base = { id: 'u', email: 'a@b.test', name: 'Admin', roles: ['property_admin' as const], propertyId: 'p1', unitId: null };
+
+  it('offers properties where the user has an admin-panel role, plus the current one', async () => {
+    const { adminProperties } = await import('./auth');
+    expect(
+      adminProperties({
+        ...base,
+        propertyName: 'Marina Crest Residences',
+        properties: [
+          { id: 'p1', name: 'Marina Crest Residences', roles: ['property_admin'] },
+          { id: 'p2', name: 'Palm View Towers', roles: ['resident_owner'] },
+          { id: 'p3', name: 'Sea Breeze', roles: ['community_manager'] },
+        ],
+      }),
+    ).toEqual([
+      { id: 'p1', name: 'Marina Crest Residences' },
+      { id: 'p3', name: 'Sea Breeze' },
+    ]);
+  });
+
+  it('falls back to the current property when no list is sent', async () => {
+    const { adminProperties } = await import('./auth');
+    expect(adminProperties(base)).toEqual([{ id: 'p1', name: 'Current property' }]);
+    expect(adminProperties({ ...base, propertyName: 'Marina Crest Residences' })).toEqual([{ id: 'p1', name: 'Marina Crest Residences' }]);
+  });
+});

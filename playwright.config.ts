@@ -10,6 +10,8 @@ const port = Number(process.env.PORT ?? 3001);
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
+  // One worker: every test logs in, and the backend rate-limits per IP.
+  workers: 1,
   reporter: [['list']],
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } } }],

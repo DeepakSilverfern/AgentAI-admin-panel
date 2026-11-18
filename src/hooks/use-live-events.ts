@@ -19,8 +19,11 @@ export const EVENT_INVALIDATIONS: Record<string, QueryKey[]> = {
 
 export type ConnectionState = 'connecting' | 'connected' | 'disconnected';
 
-/** Opens one socket for the signed-in session and invalidates matching queries on each event. */
-export function useLiveEvents(socketUrl: string): ConnectionState {
+/**
+ * Opens one socket for the signed-in session and invalidates matching queries on each event.
+ * sessionKey (the property id) reconnects after a property switch so the server joins the new rooms.
+ */
+export function useLiveEvents(socketUrl: string, sessionKey?: string): ConnectionState {
   const qc = useQueryClient();
   const [state, setState] = useState<ConnectionState>('connecting');
 
@@ -36,7 +39,7 @@ export function useLiveEvents(socketUrl: string): ConnectionState {
       socket.removeAllListeners();
       socket.disconnect();
     };
-  }, [socketUrl, qc]);
+  }, [socketUrl, sessionKey, qc]);
 
   return state;
 }

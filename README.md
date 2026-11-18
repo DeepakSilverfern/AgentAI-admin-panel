@@ -28,6 +28,12 @@ Sign in with an admin-panel role (`admin@marinacrest.test`, `karan@marinacrest.t
 - Socket.IO gets a short-lived token from `/api/auth/socket-token` on every (re)connect.
 - Screen visibility per role (`src/lib/auth.ts`) mirrors the backend `permissionService`; the backend still enforces every call.
 
-## Known contract gaps (needs resident-backend)
+## Properties
 
-- No property list or property name: `GET /v1/me` returns only `propertyId`, so the property switcher shows "Current property" and can't switch. Needed: the user's accessible properties with names (e.g. on `/v1/me`), and a way to switch property without re-entering the password.
+- `GET /v1/me` returns the signed-in `propertyName` and every property the user can sign in to, with roles. The switcher offers those where the user has an admin-panel role.
+- Switching calls `POST /api/auth/switch-property`, which checks the role at the target property, then `POST /v1/auth/switch-property` (no password; the old refresh token is revoked). The query cache is cleared and the socket reconnects to the new property's rooms.
+- Accounts with several properties choose one at sign-in (the backend lists them in the `PROPERTY_REQUIRED` error once the password is verified).
+
+## Follow-ups (resident-backend)
+
+- Rate limiting is per IP (120 requests/min) and the backend doesn't set `trust proxy`, so every admin user behind this app's proxy (and behind nginx) shares one bucket. Needs `trust proxy` for the known proxies plus per-user limits.

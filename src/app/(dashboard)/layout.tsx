@@ -8,10 +8,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const me = await getMe();
-  // GET /v1/me has no property name yet (contract gap, see README); show a neutral label until it does.
-  const propertyName = 'Current property';
   return (
-    <DashboardShell me={me} propertyName={propertyName} socketUrl={socketUrl()}>
+    <DashboardShell me={me} socketUrl={socketUrl()}>
       {children}
     </DashboardShell>
   );

@@ -1,14 +1,16 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
 import type { NavItem } from '@/components/layout/sidebar-nav';
 import { useDashboard } from '@/features/dashboard';
 import { useLiveEvents } from '@/hooks/use-live-events';
 import { useMute } from '@/hooks/use-mute';
 import { useTheme } from '@/hooks/use-theme';
-import { canSee, type Me, type Screen } from '@/lib/auth';
+import { Toast } from '@/components/ui/toast';
+import { adminProperties, canSee, type Me, type Screen } from '@/lib/auth';
 
 const NAV: Array<{ screen: Screen; href: string; label: string }> = [
   { screen: 'dashboard', href: '/', label: 'Dashboard' },
@@ -28,18 +30,20 @@ function currentHref(pathname: string): string {
 
 export interface DashboardShellProps {
   me: Me;
-  propertyName: string;
   socketUrl: string;
   children: ReactNode;
 }
 
 /** Wires session data, live events and preferences into the presentational AppShell. */
-export function DashboardShell({ me, propertyName, socketUrl, children }: DashboardShellProps) {
+export function DashboardShell({ me, socketUrl, children }: DashboardShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggle: toggleTheme } = useTheme();
   const mute = useMute();
-  const live = useLiveEvents(socketUrl);
+  const qc = useQueryClient();
+  const live = useLiveEvents(socketUrl, me.propertyId);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [switching, setSwitching] = useState(false);
   // Approvals waiting for this user: the backend's own count (dashboard needs admin:access).
   const dashboard = useDashboard(canSee(me.roles, 'dashboard'));
 
@@ -48,6 +52,31 @@ export function DashboardShell({ me, propertyName, socketUrl, children }: Dashbo
       ? { href: n.href, label: n.label, count: dashboard.data?.counts.approvalsWaiting, countLabel: 'approvals waiting for you' }
       : { href: n.href, label: n.label },
   );
+
+  async function switchProperty(propertyId: string) {
+    if (propertyId === me.propertyId) return;
+    setSwitching(true);
+    const res = await fetch('/api/auth/switch-property', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ propertyId }),
+    }).catch(() => null);
+    if (res?.status === 401) {
+      router.replace('/login');
+      return;
+    }
+    if (!res?.ok) {
+      const body = (await res?.json().catch(() => null)) as { error?: { message?: string } } | null;
+      setNotice(body?.error?.message ?? 'Couldn’t switch property. Try again.');
+      setSwitching(false);
+      return;
+    }
+    // Everything cached belongs to the old property.
+    qc.clear();
+    router.replace('/');
+    router.refresh();
+    setSwitching(false);
+  }
 
   async function signOut() {
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
@@ -60,9 +89,9 @@ export function DashboardShell({ me, propertyName, socketUrl, children }: Dashbo
       userName={me.name}
       property={{
         current: me.propertyId,
-        // The contract has no property list yet, so only the signed-in property is offered.
-        options: [{ id: me.propertyId, name: propertyName }],
-        onChange: () => {},
+        options: adminProperties(me),
+        onChange: switchProperty,
+        disabled: switching,
       }}
       nav={{ items, currentHref: currentHref(pathname) }}
       theme={theme}
@@ -74,6 +103,7 @@ export function DashboardShell({ me, propertyName, socketUrl, children }: Dashbo
       onSignOut={signOut}
     >
       {children}
+      <Toast message={notice} onDismiss={() => setNotice(null)} />
     </AppShell>
   );
 }

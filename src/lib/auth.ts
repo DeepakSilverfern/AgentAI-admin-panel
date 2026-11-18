@@ -47,3 +47,19 @@ export function homeScreen(roles: readonly Role[]): Screen | null {
 
 /** Request header the middleware sets with the current path (server layouts use it for ?next=). */
 export const PATHNAME_HEADER = 'x-rs-pathname';
+
+export interface PropertyChoice {
+  id: string;
+  name: string;
+}
+
+/**
+ * Properties the property switcher offers: those where the user holds an admin-panel role, plus the
+ * current one. Falls back to the current property if the backend sends no list.
+ */
+export function adminProperties(me: Me): PropertyChoice[] {
+  const current: PropertyChoice = { id: me.propertyId, name: me.propertyName ?? 'Current property' };
+  const list = (me.properties ?? []).filter((p) => p.id === me.propertyId || canUseAdminPanel(p.roles));
+  if (!list.some((p) => p.id === me.propertyId)) list.unshift({ ...current, roles: me.roles });
+  return list.map(({ id, name }) => ({ id, name }));
+}

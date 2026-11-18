@@ -3,7 +3,7 @@ import { backend } from '@/lib/api/server';
 import { canUseAdminPanel } from '@/lib/auth';
 import { setSessionCookies } from '@/lib/session';
 
-type ErrorBody = { error: { code: string; message: string } };
+type ErrorBody = { error: { code: string; message: string; details?: { properties?: Array<{ id: string; name: string }> } } };
 const fail = (status: number, code: string, message: string) =>
   NextResponse.json<ErrorBody>({ error: { code, message } }, { status });
 
@@ -13,7 +13,7 @@ const fail = (status: number, code: string, message: string) =>
  * session it just created), then stores tokens in httpOnly cookies.
  */
 export async function POST(req: NextRequest) {
-  let body: { email?: unknown; password?: unknown };
+  let body: { email?: unknown; password?: unknown; propertyId?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -21,11 +21,12 @@ export async function POST(req: NextRequest) {
   }
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   const password = typeof body.password === 'string' ? body.password : '';
+  const propertyId = typeof body.propertyId === 'string' && body.propertyId ? body.propertyId : undefined;
   if (!email || !password) return fail(400, 'INVALID_REQUEST', 'Enter your email and password.');
 
   let login;
   try {
-    login = await backend().POST('/v1/auth/login', { body: { email, password } });
+    login = await backend().POST('/v1/auth/login', { body: { email, password, propertyId } });
   } catch {
     return fail(502, 'BACKEND_UNAVAILABLE', 'Can’t reach the server. Try again in a moment.');
   }
@@ -34,7 +35,11 @@ export async function POST(req: NextRequest) {
     const err = login.error as ErrorBody | undefined;
     if (status === 401) return fail(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
     if (err?.error?.code === 'PROPERTY_REQUIRED')
-      return fail(400, 'PROPERTY_REQUIRED', 'This account has more than one property. Ask an administrator to set your default property.');
+      // Only returned after the password is verified; the form asks which property to manage.
+      return NextResponse.json<ErrorBody>(
+        { error: { code: 'PROPERTY_REQUIRED', message: 'Choose the property to manage.', details: { properties: err.error.details?.properties ?? [] } } },
+        { status: 400 },
+      );
     if (status === 429) return fail(429, 'RATE_LIMITED', 'Too many attempts. Wait a minute and try again.');
     return fail(status >= 500 ? 502 : status, err?.error?.code ?? 'LOGIN_FAILED', 'Couldn’t sign you in. Try again.');
   }
