@@ -55,10 +55,12 @@ export interface FeedItemProps {
   children: ReactNode;
   /** Muted footer, e.g. "Source: Community Handbook v3.2". */
   meta?: ReactNode;
+  /** Below the meta line, e.g. an AgentTrace with the reasoning. */
+  footer?: ReactNode;
 }
 
 /** Activity feed row: tag and time, then what happened and its source. */
-export function FeedItem({ tag, time, dateTime, children, meta }: FeedItemProps) {
+export function FeedItem({ tag, time, dateTime, children, meta, footer }: FeedItemProps) {
   return (
     <li className={cn(row, 'block')}>
       <div className="flex flex-wrap items-center gap-2">
@@ -69,6 +71,7 @@ export function FeedItem({ tag, time, dateTime, children, meta }: FeedItemProps)
       </div>
       <p className="mt-1 text-meta">{children}</p>
       {meta && <div className="text-label text-muted">{meta}</div>}
+      {footer && <div className="mt-1.5">{footer}</div>}
     </li>
   );
 }

@@ -10,13 +10,14 @@ import { FormField } from '@/components/ui/form-field';
 import { FormSection } from '@/components/ui/form-section';
 import { List, ListItem } from '@/components/ui/list';
 import { Textarea } from '@/components/ui/textarea';
+import { draftPath } from '@/lib/routes';
 import { useUploadPolicy } from '../hooks/use-policies';
 import { POLICY_SAMPLES } from '../policy-samples';
 
 const ACCEPT = '.txt,.md,.docx,.pdf,text/plain,text/markdown';
 
-/** Path of the review screen for an uploaded document's draft. */
-export const draftPath = (draftId: string) => `/policies/upload?draft=${encodeURIComponent(draftId)}`;
+/** Path of the review screen for an uploaded document's draft (lives in lib/routes; re-exported for callers here). */
+export { draftPath };
 
 /** Step 1 of an upload (mockup uploadPanel): a file, pasted text or a sample, then the policy agent reads it. */
 export function UploadPanel() {

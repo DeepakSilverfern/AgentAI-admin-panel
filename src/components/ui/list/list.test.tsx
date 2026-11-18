@@ -49,4 +49,14 @@ describe('List', () => {
     expect(screen.getByText('Source: Pet policy v3.2')).toBeInTheDocument();
   });
 
+  it('renders a feed footer below the meta', () => {
+    render(
+      <List>
+        <FeedItem tag={<span>Policy</span>} time="now" dateTime="2026-11-18T08:00:00.000Z" footer={<button>Show reasoning</button>}>
+          Applied pet weight rule
+        </FeedItem>
+      </List>,
+    );
+    expect(screen.getByRole('button', { name: 'Show reasoning' })).toBeInTheDocument();
+  });
 });

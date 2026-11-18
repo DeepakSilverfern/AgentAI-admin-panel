@@ -26,7 +26,8 @@ function reached(steps: AgentTraceStep[]): number {
   return Math.min(n, AGENT_STAGES.length);
 }
 
-function Track({ filled, live }: { filled: number; live: boolean }) {
+/** The five-segment track on its own, e.g. the voice assistant's listening indicator (all lit, pulsing). */
+export function TraceTrack({ filled, live }: { filled: number; live: boolean }) {
   // While live the current stage counts as reached, so at least one segment is lit.
   const lit = live ? Math.max(filled, 1) : filled;
   return (
@@ -62,7 +63,7 @@ export function AgentTrace({ steps, source, live, summary = 'How this was handle
         aria-live="polite"
         className={cn('mb-2 flex items-center gap-2 text-caption font-semibold text-agent-ink', className)}
       >
-        <Track filled={filled} live />
+        <TraceTrack filled={filled} live />
         <span>{current}…</span>
       </div>
     );
@@ -71,7 +72,7 @@ export function AgentTrace({ steps, source, live, summary = 'How this was handle
   return (
     <details className={cn('group mb-2', className)}>
       <summary className="flex cursor-pointer list-none items-center gap-2 text-label font-semibold text-agent-ink [&::-webkit-details-marker]:hidden">
-        <Track filled={filled} live={false} />
+        <TraceTrack filled={filled} live={false} />
         <span>{summary}</span>
       </summary>
       <ol className="mt-2 list-decimal rounded-control bg-trace-box py-2.5 pe-3 ps-7 text-caption text-ink">

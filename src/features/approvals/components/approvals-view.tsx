@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Toast } from '@/components/ui/toast';
+import { useHashFocus } from '@/hooks/use-hash-focus';
 import { useApprovals, useDecideApproval, type Approval, type Decision } from '../hooks/use-approvals';
 import { ApprovalCard, requesterFirstLine } from './approval-card';
 
@@ -28,19 +29,9 @@ export function ApprovalsView() {
   const decide = useDecideApproval();
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [focusId, setFocusId] = useState<string | null>(null);
   const dismissToast = useCallback(() => setToast(null), []);
 
-  useEffect(() => {
-    const read = () => setFocusId(decodeURIComponent(window.location.hash.slice(1)) || null);
-    read();
-    window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
-  }, []);
-  const loaded = !!approvals.data;
-  useEffect(() => {
-    if (loaded && focusId) document.getElementById(focusId)?.scrollIntoView({ block: 'start' });
-  }, [loaded, focusId]);
+  const focusId = useHashFocus(!!approvals.data);
 
   const confirm = () => {
     if (!confirming) return;
