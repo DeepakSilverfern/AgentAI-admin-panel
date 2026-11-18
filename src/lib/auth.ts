@@ -1,0 +1,49 @@
+import type { paths } from './api/schema';
+
+/** The signed-in identity, as returned by GET /v1/me. */
+export type Me = paths['/v1/me']['get']['responses']['200']['content']['application/json'];
+export type Role = Me['roles'][number];
+
+export const ACCESS_COOKIE = 'rs_admin_access';
+export const REFRESH_COOKIE = 'rs_admin_refresh';
+/** Matches the backend refresh session lifetime (30 days). */
+export const REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
+
+/** Roles that may sign in to the admin panel (CLAUDE.md: property admins, community managers, maintenance supervisors). */
+export const ADMIN_PANEL_ROLES: readonly Role[] = ['super_admin', 'property_admin', 'community_manager', 'maintenance_supervisor'];
+
+export function canUseAdminPanel(roles: readonly Role[]): boolean {
+  return roles.some((r) => ADMIN_PANEL_ROLES.includes(r));
+}
+
+export type Screen = 'dashboard' | 'agents' | 'approvals' | 'maintenance' | 'policies' | 'properties' | 'residents' | 'audit';
+
+const managers: readonly Role[] = ['super_admin', 'property_admin', 'community_manager'];
+
+/**
+ * Which screens a role sees. Mirrors resident-backend permissionService (admin:access, approval:read,
+ * maintenance:review); the backend still enforces every call. Keep in step with that file.
+ */
+const screenRoles: Record<Screen, readonly Role[]> = {
+  dashboard: managers,
+  agents: managers,
+  approvals: managers,
+  maintenance: [...managers, 'maintenance_supervisor'],
+  policies: managers,
+  properties: managers,
+  residents: managers,
+  audit: managers,
+};
+
+export function canSee(roles: readonly Role[], screen: Screen): boolean {
+  return roles.some((r) => screenRoles[screen].includes(r));
+}
+
+/** First screen a role can open, used as the landing page. */
+export function homeScreen(roles: readonly Role[]): Screen | null {
+  const order: Screen[] = ['dashboard', 'maintenance', 'approvals', 'policies'];
+  return order.find((s) => canSee(roles, s)) ?? null;
+}
+
+/** Request header the middleware sets with the current path (server layouts use it for ?next=). */
+export const PATHNAME_HEADER = 'x-rs-pathname';

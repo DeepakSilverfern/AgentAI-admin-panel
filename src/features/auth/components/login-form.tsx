@@ -1,0 +1,72 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import { FormField } from '@/components/ui/form-field';
+import { Input } from '@/components/ui/input';
+
+export const ROLE_REFUSED_MESSAGE = 'This account can’t use the admin panel. Residents sign in to the Resident app.';
+
+export interface LoginFormProps {
+  next: string;
+  initialError?: string | null;
+}
+
+export function LoginForm({ next, initialError }: LoginFormProps) {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(initialError ?? null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+        setError(body?.error?.message ?? 'Couldn’t sign you in. Try again.');
+        setBusy(false);
+        return;
+      }
+      router.replace(next);
+      router.refresh();
+    } catch {
+      setError('Can’t reach the server. Try again in a moment.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate aria-describedby={error ? 'login-error' : undefined}>
+      {error && (
+        <div id="login-error">
+          <Banner>{error}</Banner>
+        </div>
+      )}
+      <FormField label="Email">
+        <Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      </FormField>
+      <FormField label="Password">
+        <Input
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+      </FormField>
+      <Button type="submit" variant="primary" className="mt-4 w-full" disabled={busy || !email || !password}>
+        {busy ? 'Signing in…' : 'Sign in'}
+      </Button>
+    </form>
+  );
+}

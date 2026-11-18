@@ -1,0 +1,57 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { backend } from '@/lib/api/server';
+import { canUseAdminPanel } from '@/lib/auth';
+import { setSessionCookies } from '@/lib/session';
+
+type ErrorBody = { error: { code: string; message: string } };
+const fail = (status: number, code: string, message: string) =>
+  NextResponse.json<ErrorBody>({ error: { code, message } }, { status });
+
+/**
+ * POST /api/auth/login { email, password }
+ * Logs in at the resident-backend, refuses accounts without an admin-panel role (and revokes the
+ * session it just created), then stores tokens in httpOnly cookies.
+ */
+export async function POST(req: NextRequest) {
+  let body: { email?: unknown; password?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return fail(400, 'INVALID_REQUEST', 'Enter your email and password.');
+  }
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!email || !password) return fail(400, 'INVALID_REQUEST', 'Enter your email and password.');
+
+  let login;
+  try {
+    login = await backend().POST('/v1/auth/login', { body: { email, password } });
+  } catch {
+    return fail(502, 'BACKEND_UNAVAILABLE', 'Can’t reach the server. Try again in a moment.');
+  }
+  if (!login.data) {
+    const status = login.response.status;
+    const err = login.error as ErrorBody | undefined;
+    if (status === 401) return fail(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+    if (err?.error?.code === 'PROPERTY_REQUIRED')
+      return fail(400, 'PROPERTY_REQUIRED', 'This account has more than one property. Ask an administrator to set your default property.');
+    if (status === 429) return fail(429, 'RATE_LIMITED', 'Too many attempts. Wait a minute and try again.');
+    return fail(status >= 500 ? 502 : status, err?.error?.code ?? 'LOGIN_FAILED', 'Couldn’t sign you in. Try again.');
+  }
+
+  const tokens = login.data;
+  const me = await backend(tokens.accessToken).GET('/v1/me');
+  if (!me.data) return fail(502, 'BACKEND_UNAVAILABLE', 'Couldn’t load your account. Try again.');
+
+  if (!canUseAdminPanel(me.data.roles)) {
+    // Don't leave a live session behind for an account that can't use this app.
+    await backend(tokens.accessToken)
+      .POST('/v1/auth/logout', { body: { refreshToken: tokens.refreshToken } })
+      .catch(() => undefined);
+    return fail(403, 'ROLE_NOT_ALLOWED', 'This account can’t use the admin panel. Residents sign in to the Resident app.');
+  }
+
+  const res = NextResponse.json({ user: me.data });
+  setSessionCookies(res, tokens);
+  return res;
+}
