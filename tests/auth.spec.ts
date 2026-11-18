@@ -1,31 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-
-const password = process.env.E2E_PASSWORD ?? '';
-const admin = process.env.E2E_ADMIN_EMAIL ?? 'admin@marinacrest.test';
-const resident = process.env.E2E_RESIDENT_EMAIL ?? 'aisha@marinacrest.test';
-const supervisor = process.env.E2E_SUPERVISOR_EMAIL ?? 'karan@marinacrest.test';
+import { expect, test } from '@playwright/test';
+import { admin, HOME_PROPERTY, login, password, resident, supervisor } from './support/session';
 
 test.skip(!password, 'Set E2E_PASSWORD to the backend SEED_PASSWORD');
-
-const HOME_PROPERTY = process.env.E2E_PROPERTY_NAME ?? 'Marina Crest Residences';
-
-async function login(page: Page, email: string) {
-  await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  // Accounts with several properties are asked to pick one.
-  const picker = page.getByRole('combobox', { name: 'Property' });
-  const outcome = await Promise.race([
-    picker.waitFor().then(() => 'picker' as const),
-    page.waitForURL((url) => url.pathname !== '/login').then(() => 'done' as const),
-    page.getByRole('alert').filter({ hasText: /\S/ }).first().waitFor().then(() => 'error' as const),
-  ]).catch(() => 'done' as const);
-  if (outcome === 'picker') {
-    await picker.selectOption({ label: HOME_PROPERTY });
-    await page.getByRole('button', { name: 'Sign in' }).click();
-  }
-}
 
 test('signed-out visitors are sent to login', async ({ page }) => {
   await page.goto('/approvals');

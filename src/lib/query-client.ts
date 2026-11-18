@@ -20,6 +20,16 @@ export const queryKeys = {
   dashboard: ['dashboard'] as const,
   approvals: ['approvals'] as const,
   agentCentre: ['agent-centre'] as const,
+  /** Prefixed by agentCentre, so invalidating agentCentre also refreshes the feed. */
+  agentActions: ['agent-centre', 'actions'] as const,
   policies: ['policies'] as const,
   workOrders: ['work-orders'] as const,
+  /** Prefixed by workOrders, so work order events also refresh technician workload. */
+  technicians: ['work-orders', 'technicians'] as const,
+  /** Audit log pages, keyed further by filters. Not invalidated by socket events, so pages don't shift while reading. */
+  audit: ['audit'] as const,
+  /** Buildings, units and unit detail; every key starts with this so one invalidation refreshes them all. */
+  properties: ['properties'] as const,
+  /** Resident list and profiles. */
+  residents: ['residents'] as const,
 };

@@ -63,3 +63,16 @@ export function adminProperties(me: Me): PropertyChoice[] {
   if (!list.some((p) => p.id === me.propertyId)) list.unshift({ ...current, roles: me.roles });
   return list.map(({ id, name }) => ({ id, name }));
 }
+
+/**
+ * Where to land after switching property: the same section's list (detail pages belong to the old
+ * property), or home ("/") when the user's roles at the new property can't see that section.
+ */
+export function pathAfterSwitch(me: Me, pathname: string, propertyId: string): string {
+  const section = pathname.split('/')[1] ?? '';
+  if (!section) return '/';
+  if (!(section in screenRoles)) return '/';
+  const screen = section as Screen;
+  const roles = me.properties?.find((p) => p.id === propertyId)?.roles ?? [];
+  return canSee(roles, screen) ? `/${section}` : '/';
+}

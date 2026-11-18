@@ -5,6 +5,8 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** card: 14px radius / 14px padding. panel: 16px radius / 16px padding (dashboard sections). */
   variant?: 'card' | 'panel';
   title?: ReactNode;
+  /** Muted lines under the title, e.g. a policy's source and update date. */
+  subtitle?: ReactNode;
   /** Rendered on the right of the title row. */
   actions?: ReactNode;
   /** Paused / inactive look: sunk background, dashed border. */
@@ -14,9 +16,15 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   as?: 'section' | 'div' | 'article';
 }
 
+/** Two-up panel grid: columns at least 380px wide (or full width on phones), 16px gap. */
+export function CardGrid({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn('grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-4', className)}>{children}</div>;
+}
+
 export function Card({
   variant = 'card',
   title,
+  subtitle,
   actions,
   inactive,
   highlight,
@@ -43,6 +51,7 @@ export function Card({
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       )}
+      {subtitle && <div className="-mt-1.5 mb-2 text-small text-muted">{subtitle}</div>}
       {children}
     </Tag>
   );

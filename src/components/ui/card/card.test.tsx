@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { Card } from './card';
+import { Card, CardGrid } from './card';
 
 describe('Card', () => {
   it('renders title, actions and children', () => {
@@ -18,5 +18,21 @@ describe('Card', () => {
     expect(container.firstElementChild!.className).toContain('rounded-panel');
     rerender(<Card inactive>x</Card>);
     expect(container.firstElementChild!.className).toContain('border-dashed');
+  });
+
+  it('shows a muted subtitle under the title', () => {
+    render(<Card title="Pet policy" subtitle="Community Handbook v3.2, §7.1 · updated 12 Aug 2026">x</Card>);
+    expect(screen.getByText('Community Handbook v3.2, §7.1 · updated 12 Aug 2026')).toHaveClass('text-muted');
+  });
+
+  it('lays panels out in an auto-fit grid', () => {
+    const { container } = render(
+      <CardGrid>
+        <Card variant="panel">a</Card>
+        <Card variant="panel">b</Card>
+      </CardGrid>,
+    );
+    expect(container.firstElementChild!.className).toContain('grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))]');
+    expect(container.firstElementChild!.children).toHaveLength(2);
   });
 });

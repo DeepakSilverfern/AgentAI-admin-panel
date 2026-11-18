@@ -10,7 +10,7 @@ import { useLiveEvents } from '@/hooks/use-live-events';
 import { useMute } from '@/hooks/use-mute';
 import { useTheme } from '@/hooks/use-theme';
 import { Toast } from '@/components/ui/toast';
-import { adminProperties, canSee, type Me, type Screen } from '@/lib/auth';
+import { adminProperties, canSee, pathAfterSwitch, type Me, type Screen } from '@/lib/auth';
 
 const NAV: Array<{ screen: Screen; href: string; label: string }> = [
   { screen: 'dashboard', href: '/', label: 'Dashboard' },
@@ -71,10 +71,11 @@ export function DashboardShell({ me, socketUrl, children }: DashboardShellProps)
       setSwitching(false);
       return;
     }
-    // Everything cached belongs to the old property.
-    qc.clear();
-    router.replace('/');
+    // Stay on the same list. Everything cached belongs to the old property: reset (not clear) so lists that
+    // stay mounted drop their rows and refetch for the new property instead of keeping a detached query.
+    router.replace(pathAfterSwitch(me, pathname, propertyId));
     router.refresh();
+    void qc.resetQueries();
     setSwitching(false);
   }
 

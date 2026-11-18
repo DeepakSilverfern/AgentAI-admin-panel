@@ -7,12 +7,16 @@ import { PropertySwitcher } from '@/components/layout/property-switcher';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { LiveCountBadge } from '@/components/shared/live-count-badge';
+import { MoveInCard } from '@/components/shared/move-in-card';
+import { OccupancyPill } from '@/components/shared/occupancy-pill';
+import { RequestsTable } from '@/components/shared/requests-table';
 import {
   AgentPill,
   AgentTrace,
   Banner,
   Button,
   Card,
+  CardGrid,
   Checkbox,
   Chip,
   ChipGroup,
@@ -20,14 +24,22 @@ import {
   DataTable,
   Dialog,
   EmptyState,
+  FeedItem,
   FileUpload,
   FormField,
+  FormSection,
   Input,
+  KeyValueList,
   Kpi,
   KpiGrid,
+  List,
+  ListItem,
   Pill,
+  RadioGroup,
   Select,
   Skeleton,
+  StatusIcon,
+  TextLink,
   Textarea,
   Toast,
   type DataTableColumn,
@@ -81,6 +93,7 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
   const [dialog, setDialog] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [target, setTarget] = useState('replace');
   const [muted, setMuted] = useState(false);
   const [files, setFiles] = useState<string | null>(null);
   const trace = useLiveTrace();
@@ -186,6 +199,74 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
         </div>
       </Section>
 
+      <Section title="Lists and panel grid">
+        <CardGrid>
+          <Card variant="panel" title="Waiting for your decision">
+            <List>
+              <ListItem
+                title="Replace balcony floor tiles"
+                meta="Renovation · Daniel Okafor (Owner) · from Community support agent"
+                trailing={<Button size="sm">Review</Button>}
+              />
+              <ListItem title="Leaking kitchen tap" meta="WO-1043 · A-1204 · Hassan Ali" trailing={<Pill tone="danger">Overdue by 20 min</Pill>} />
+            </List>
+          </Card>
+          <Card variant="panel" highlight="agent" title={<><AgentPill agent="Work order" suffix /> Tasks at risk today</>}>
+            <List>
+              <ListItem
+                leading={<StatusIcon tone="blocked" label="At risk" />}
+                plain
+                title="MNT-2379 Kitchen tap leaking under sink (B-0807)"
+                meta="Overdue. Reassign to someone with capacity or call the resident to rebook."
+              />
+              <ListItem leading={<StatusIcon tone="done" label="Done" />} plain title="MNT-2442 Split AC not cooling" meta="Closed after resident confirmation." />
+            </List>
+          </Card>
+          <Card title="Golden retriever above weight limit" subtitle="APR-2423 · Pet policy exception · A-1204 · Aisha Rahman (Tenant)" actions={<Pill tone="agent">Pending</Pill>}>
+            <KeyValueList
+              label="Approval details"
+              items={[
+                ['Pet', 'Golden retriever, about 30 kg'],
+                ['Rule', 'Dogs up to 25 kg without exception'],
+                ['AI note', 'Not a restricted breed. Documents complete.'],
+              ]}
+            />
+          </Card>
+          <Card variant="panel" title="Live agent activity">
+            <List>
+              <FeedItem tag={<AgentPill agent="Policy" />} time="5 min ago" dateTime="2026-11-18T08:00:00.000Z" meta="Source: Community Handbook v3.2, §7.1">
+                Answered a resident request
+              </FeedItem>
+            </List>
+          </Card>
+        </CardGrid>
+      </Section>
+
+      <Section title="Units and residents">
+        <div className="flex flex-wrap items-center gap-2">
+          <OccupancyPill status="Occupied" />
+          <OccupancyPill status="Moving in" />
+          <OccupancyPill status="Vacant" />
+          <TextLink href="/dev/components">Unit A-1204</TextLink>
+          <TextLink href="/dev/components" newTab>
+            Tenancy contract.pdf
+          </TextLink>
+        </div>
+        <div className="mt-3 grid gap-3">
+          <RequestsTable
+            caption="Demo requests"
+            requests={[
+              { id: 'd1', source: 'case', reference: 'SRQ-1106', type: 'Noise', title: 'Noise complaint after quiet hours', status: 'With community manager', priority: 'P3', isOpen: true, unitCode: 'A-0702', createdAt: '2026-11-17T10:00:00.000Z' },
+              { id: 'd2', source: 'work_order', reference: 'MNT-2370', type: 'Plumbing', title: 'Shower mixer replaced', status: 'Closed', priority: 'P3', isOpen: false, unitCode: 'A-0702', createdAt: '2026-11-10T08:00:00.000Z' },
+            ]}
+          />
+          <MoveInCard
+            moveIn={{ id: 'dm', reference: 'MOV-301', residentName: 'Chen Wei', slotLabel: 'Sat, 08:00–11:00', status: 'Confirmed', scheduledAt: null,
+              tasks: [{ id: 't1', title: 'Reserve Tower B service lift', owner: 'Agent', isDone: true }, { id: 't2', title: 'Fit lift protection panels', owner: 'Housekeeping', isDone: false }] }}
+          />
+        </div>
+      </Section>
+
       <Section title="Agent trace">
         <Card>
           <p className="mb-2 text-label font-semibold text-muted">Live (cycles through the stages)</p>
@@ -250,6 +331,20 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
             <Checkbox boxed label="Add as a separate policy" description="Agents start using it as soon as you publish." />
             <Checkbox label="Disabled option" disabled />
           </div>
+          <FormSection title="The agent flagged 1 point to resolve before publishing" tone="agent">
+            <Checkbox label="“Larger pets may be subject to an additional deposit.” is not specific. Confirm the amount before agents use it." />
+          </FormSection>
+          <RadioGroup
+            className="mt-3"
+            legend="Where should this go?"
+            value={target}
+            onChange={setTarget}
+            boxed
+            options={[
+              { value: 'replace', label: 'Replace Pet policy v3.2 as a new version. Agents switch to it immediately.' },
+              { value: 'new', label: 'Add as a separate policy' },
+            ]}
+          />
         </Card>
       </Section>
 

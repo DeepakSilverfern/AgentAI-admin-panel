@@ -7,7 +7,7 @@ import { apiUrl } from '@/lib/env';
  * No logic here; the backend validates and authorises every call.
  */
 const FORWARD_REQUEST_HEADERS = ['content-type', 'accept', 'accept-language', 'if-none-match'];
-const FORWARD_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'etag', 'cache-control', 'retry-after'];
+const FORWARD_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'etag', 'cache-control', 'retry-after', 'x-row-count', 'x-truncated'];
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;

@@ -29,6 +29,10 @@ describe('useLiveEvents', () => {
     expect(spy).toHaveBeenCalledWith({ queryKey: ['approvals'] });
     expect(spy).toHaveBeenCalledWith({ queryKey: ['dashboard'] });
 
+    act(() => anyHandler!('work_order:sla_at_risk', { id: 'w1' }));
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['work-orders'] });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['agent-centre', 'actions'] });
+
     act(() => handlers.disconnect!());
     expect(result.current).toBe('disconnected');
     unmount();

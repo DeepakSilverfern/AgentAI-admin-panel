@@ -5,7 +5,7 @@ test('component demo renders every primitive in light and dark', async ({ page }
   const light = page.locator('[data-theme-scope="light"]');
   const dark = page.locator('[data-theme-scope="dark"]');
   for (const scope of [light, dark]) {
-    for (const heading of ['Buttons', 'Pills and count', 'KPIs', 'Cards', 'Agent trace', 'Chips', 'Banners', 'Data table', 'Form controls', 'File upload', 'Empty state and skeleton', 'Dialogs and toast', 'Sidebar navigation', 'Page header']) {
+    for (const heading of ['Buttons', 'Pills and count', 'KPIs', 'Cards', 'Lists and panel grid', 'Units and residents', 'Agent trace', 'Chips', 'Banners', 'Data table', 'Form controls', 'File upload', 'Empty state and skeleton', 'Dialogs and toast', 'Sidebar navigation', 'Page header']) {
       await expect(scope.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     }
   }

@@ -458,7 +458,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Visible work orders */
+        /** Visible work orders, newest first, with technician name, SLA state and a suggested reassignment for missed visits (maintenance reviewers) */
         get: {
             parameters: {
                 query?: never;
@@ -473,7 +473,51 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            reference: string;
+                            /** Format: uuid */
+                            propertyId: string;
+                            /** Format: uuid */
+                            unitId: string | null;
+                            unitCode: string | null;
+                            location: string | null;
+                            /** Format: uuid */
+                            caseId: string | null;
+                            title: string;
+                            category: string;
+                            priority: string;
+                            /** Format: uuid */
+                            staffId: string | null;
+                            status: string;
+                            /** Format: date-time */
+                            dueAt: string | null;
+                            slaText: string | null;
+                            visitWindow: string | null;
+                            isRepeat: boolean;
+                            notes: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            technicianName: string | null;
+                            /**
+                             * @description met once closed or awaiting confirmation; overdue; at_risk when due within 4 hours; on_track; null when cancelled or without a due time
+                             * @enum {string|null}
+                             */
+                            slaState: "met" | "overdue" | "at_risk" | "on_track" | null;
+                            isOverdue: boolean;
+                            /** @description Missed visits only, for maintenance reviewers: the best other technician and a visit window to pass to POST /v1/work-orders/{id}/reassign */
+                            suggestedReassignment: {
+                                /** Format: uuid */
+                                staffId: string;
+                                name: string;
+                                visitWindow: string;
+                            } | null;
+                        }[];
+                    };
                 };
             };
         };
@@ -1305,6 +1349,10 @@ export interface paths {
                             decidedAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            /** @description Code of the approval’s unit, e.g. A-1204 */
+                            unitCode?: string | null;
+                            /** @description Name of the person who approved or rejected it */
+                            decidedByName?: string | null;
                         }[];
                     };
                 };
@@ -1380,6 +1428,10 @@ export interface paths {
                             decidedAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            /** @description Code of the approval’s unit, e.g. A-1204 */
+                            unitCode?: string | null;
+                            /** @description Name of the person who approved or rejected it */
+                            decidedByName?: string | null;
                         };
                     };
                 };
@@ -3278,6 +3330,674 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/properties/buildings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buildings of the signed-in property with unit and occupied-unit counts (managers) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Buildings */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            name: string;
+                            unitCount: number;
+                            /** @description Units whose occupancy is Occupied */
+                            occupiedCount: number;
+                        }[];
+                    };
+                };
+                /** @description Admin access required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/properties/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Units of the signed-in property with occupancy, occupants and open request count; filter by building or search unit code and occupant name (managers) */
+        get: {
+            parameters: {
+                query?: {
+                    buildingId?: string;
+                    /** @description Matches unit code or occupant name */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Units ordered by building and code */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            floor: string | null;
+                            /** Format: uuid */
+                            buildingId: string;
+                            buildingCode: string;
+                            buildingName: string;
+                            /**
+                             * @description Occupied: at least one current occupant; Moving in: only upcoming occupants; Vacant: neither
+                             * @enum {string}
+                             */
+                            occupancy: "Occupied" | "Moving in" | "Vacant";
+                            occupants: {
+                                /** Format: uuid */
+                                residentId: string;
+                                name: string;
+                                /** @description owner, tenant or resident (household member) */
+                                kind: string;
+                                /**
+                                 * @description Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed
+                                 * @enum {string}
+                                 */
+                                status: "Current" | "Upcoming" | "Ended";
+                                leaseReference: string | null;
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                            }[];
+                            /** @description Open cases plus active work orders on this unit */
+                            openRequests: number;
+                        }[];
+                    };
+                };
+                /** @description Admin access required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/properties/units/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unit detail: occupants, requests (cases and work orders) and move-ins (managers) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unit */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            floor: string | null;
+                            /** Format: uuid */
+                            buildingId: string;
+                            buildingCode: string;
+                            buildingName: string;
+                            /**
+                             * @description Occupied: at least one current occupant; Moving in: only upcoming occupants; Vacant: neither
+                             * @enum {string}
+                             */
+                            occupancy: "Occupied" | "Moving in" | "Vacant";
+                            occupants: {
+                                /** Format: uuid */
+                                residentId: string;
+                                name: string;
+                                /** @description owner, tenant or resident (household member) */
+                                kind: string;
+                                /**
+                                 * @description Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed
+                                 * @enum {string}
+                                 */
+                                status: "Current" | "Upcoming" | "Ended";
+                                leaseReference: string | null;
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                            }[];
+                            /** @description Open cases plus active work orders on this unit */
+                            openRequests: number;
+                            /** @description Newest first */
+                            requests: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                source: "case" | "work_order";
+                                reference: string;
+                                type: string;
+                                title: string;
+                                status: string;
+                                priority: string | null;
+                                isOpen: boolean;
+                                unitCode: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            moveIns: {
+                                /** Format: uuid */
+                                id: string;
+                                reference: string;
+                                residentName: string;
+                                slotLabel: string;
+                                status: string;
+                                /** Format: date-time */
+                                scheduledAt: string | null;
+                                tasks: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    owner: string;
+                                    isDone: boolean;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Admin access required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unit not found at this property */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/residents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Residents of the signed-in property (an occupancy here or a resident role here); search name, email or unit code (managers) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Matches name, email or unit code */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Residents ordered by name */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            email: string;
+                            isActive: boolean;
+                            /** @description Resident roles at this property */
+                            roles: string[];
+                            occupancies: {
+                                /** Format: uuid */
+                                unitId: string;
+                                unitCode: string;
+                                buildingName: string;
+                                /** @description owner, tenant or resident (household member) */
+                                kind: string;
+                                /**
+                                 * @description Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed
+                                 * @enum {string}
+                                 */
+                                status: "Current" | "Upcoming" | "Ended";
+                                leaseReference: string | null;
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                            }[];
+                            openRequests: number;
+                        }[];
+                    };
+                };
+                /** @description Admin access required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/residents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resident profile: occupancies, documents they uploaded, onboarding checklist, move-ins, household and requests (managers) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Resident profile */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            email: string;
+                            isActive: boolean;
+                            /** @description Resident roles at this property */
+                            roles: string[];
+                            occupancies: {
+                                /** Format: uuid */
+                                unitId: string;
+                                unitCode: string;
+                                buildingName: string;
+                                /** @description owner, tenant or resident (household member) */
+                                kind: string;
+                                /**
+                                 * @description Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed
+                                 * @enum {string}
+                                 */
+                                status: "Current" | "Upcoming" | "Ended";
+                                leaseReference: string | null;
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                            }[];
+                            openRequests: number;
+                            /** @description Files this resident uploaded at this property; download with GET /v1/files/{id}/url */
+                            documents: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                /** @description Upload kind, e.g. tenancy-contract, emirates-id */
+                                kind: string;
+                                contentType: string;
+                                byteLength: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            /** @description The resident's onboarding case checklist, null when there is none */
+                            onboarding: {
+                                /** Format: uuid */
+                                caseId: string;
+                                reference: string;
+                                status: string;
+                                ready: boolean;
+                                items: {
+                                    key: string;
+                                    label: string;
+                                    /** @enum {string} */
+                                    status: "todo" | "wait" | "done" | "blocked" | "na";
+                                }[];
+                            } | null;
+                            moveIns: {
+                                /** Format: uuid */
+                                id: string;
+                                reference: string;
+                                residentName: string;
+                                slotLabel: string;
+                                status: string;
+                                /** Format: date-time */
+                                scheduledAt: string | null;
+                                tasks: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    owner: string;
+                                    isDone: boolean;
+                                }[];
+                            }[];
+                            /** @description Other people with an occupancy in the same units */
+                            household: {
+                                /** Format: uuid */
+                                residentId: string;
+                                name: string;
+                                unitCode: string;
+                                /** @description owner, tenant or resident (household member) */
+                                kind: string;
+                                /**
+                                 * @description Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed
+                                 * @enum {string}
+                                 */
+                                status: "Current" | "Upcoming" | "Ended";
+                            }[];
+                            /** @description Cases they raised and cases and work orders on their units, newest first */
+                            requests: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                source: "case" | "work_order";
+                                reference: string;
+                                type: string;
+                                title: string;
+                                status: string;
+                                priority: string | null;
+                                isOpen: boolean;
+                                unitCode: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Admin access required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not a resident of this property */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/maintenance/technicians": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Technicians of the signed-in property with skills, building, shift and open jobs (maintenance reviewers) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Technicians */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            staffId: string;
+                            name: string;
+                            code: string;
+                            skills: string[];
+                            building: string | null;
+                            shift: string | null;
+                            /** @description Active work orders plus extra load */
+                            openJobs: number;
+                            /** @description openJobs at or above the overload threshold */
+                            isOverloaded: boolean;
+                        }[];
+                    };
+                };
+                /** @description Not a manager or maintenance supervisor */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit log: every agent and staff action for the signed-in property, newest first, keyset-paginated; filter by agent, user, Dubai date range and entity reference (managers) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Agent id, or "none" for actions by people only */
+                    agent?: string;
+                    /** @description Part of the actor name, case-insensitive */
+                    user?: string;
+                    /** @description First Dubai calendar day to include */
+                    from?: string;
+                    /** @description Last Dubai calendar day to include */
+                    to?: string;
+                    /** @description Reference or part of one mentioned in the action or outcome, such as MNT-2379 or APR- */
+                    entity?: string;
+                    /** @description nextCursor from the previous page */
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page of audit entries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                occurredAt: string;
+                                agent: string | null;
+                                actorName: string;
+                                action: string;
+                                source: string | null;
+                                outcome: string;
+                            }[];
+                            /** @description Pass as cursor for the next (older) page; null on the last page */
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Invalid filter or cursor */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not a manager */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audit/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the filtered audit log as CSV, newest first, up to 10,000 rows (X-Row-Count, X-Truncated headers); the export is itself audited (managers) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Agent id, or "none" for actions by people only */
+                    agent?: string;
+                    /** @description Part of the actor name, case-insensitive */
+                    user?: string;
+                    /** @description First Dubai calendar day to include */
+                    from?: string;
+                    /** @description Last Dubai calendar day to include */
+                    to?: string;
+                    /** @description Reference or part of one mentioned in the action or outcome, such as MNT-2379 or APR- */
+                    entity?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description CSV file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                    };
+                };
+                /** @description Invalid filter */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not a manager */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

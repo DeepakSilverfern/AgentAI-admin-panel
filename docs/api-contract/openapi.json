@@ -543,7 +543,7 @@
     },
     "/v1/work-orders": {
       "get": {
-        "summary": "Visible work orders",
+        "summary": "Visible work orders, newest first, with technician name, SLA state and a suggested reassignment for missed visits (maintenance reviewers)",
         "security": [
           {
             "bearerAuth": []
@@ -551,7 +551,159 @@
         ],
         "responses": {
           "200": {
-            "description": "Work orders visible to current user"
+            "description": "Work orders visible to current user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reference": {
+                        "type": "string"
+                      },
+                      "propertyId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "unitId": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uuid"
+                      },
+                      "unitCode": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "location": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "caseId": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uuid"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "priority": {
+                        "type": "string"
+                      },
+                      "staffId": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "dueAt": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "date-time"
+                      },
+                      "slaText": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "visitWindow": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "isRepeat": {
+                        "type": "boolean"
+                      },
+                      "notes": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "technicianName": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "slaState": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                          "met",
+                          "overdue",
+                          "at_risk",
+                          "on_track",
+                          null
+                        ],
+                        "description": "met once closed or awaiting confirmation; overdue; at_risk when due within 4 hours; on_track; null when cancelled or without a due time"
+                      },
+                      "isOverdue": {
+                        "type": "boolean"
+                      },
+                      "suggestedReassignment": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                          "staffId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "visitWindow": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "staffId",
+                          "name",
+                          "visitWindow"
+                        ],
+                        "description": "Missed visits only, for maintenance reviewers: the best other technician and a visit window to pass to POST /v1/work-orders/{id}/reassign"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "reference",
+                      "propertyId",
+                      "unitId",
+                      "unitCode",
+                      "location",
+                      "caseId",
+                      "title",
+                      "category",
+                      "priority",
+                      "staffId",
+                      "status",
+                      "dueAt",
+                      "slaText",
+                      "visitWindow",
+                      "isRepeat",
+                      "notes",
+                      "createdAt",
+                      "updatedAt",
+                      "technicianName",
+                      "slaState",
+                      "isOverdue",
+                      "suggestedReassignment"
+                    ]
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2734,6 +2886,16 @@
                       "createdAt": {
                         "type": "string",
                         "format": "date-time"
+                      },
+                      "unitCode": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Code of the approval’s unit, e.g. A-1204"
+                      },
+                      "decidedByName": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Name of the person who approved or rejected it"
                       }
                     },
                     "required": [
@@ -2892,6 +3054,16 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "unitCode": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Code of the approval’s unit, e.g. A-1204"
+                    },
+                    "decidedByName": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Name of the person who approved or rejected it"
                     }
                   },
                   "required": [
@@ -6529,6 +6701,1312 @@
           },
           "429": {
             "description": "RATE_LIMITED"
+          }
+        }
+      }
+    },
+    "/v1/properties/buildings": {
+      "get": {
+        "summary": "Buildings of the signed-in property with unit and occupied-unit counts (managers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Buildings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "unitCount": {
+                        "type": "integer"
+                      },
+                      "occupiedCount": {
+                        "type": "integer",
+                        "description": "Units whose occupancy is Occupied"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "name",
+                      "unitCount",
+                      "occupiedCount"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access required"
+          }
+        }
+      }
+    },
+    "/v1/properties/units": {
+      "get": {
+        "summary": "Units of the signed-in property with occupancy, occupants and open request count; filter by building or search unit code and occupant name (managers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "buildingId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "Matches unit code or occupant name"
+            },
+            "required": false,
+            "description": "Matches unit code or occupant name",
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Units ordered by building and code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "floor": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "buildingId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "buildingCode": {
+                        "type": "string"
+                      },
+                      "buildingName": {
+                        "type": "string"
+                      },
+                      "occupancy": {
+                        "type": "string",
+                        "enum": [
+                          "Occupied",
+                          "Moving in",
+                          "Vacant"
+                        ],
+                        "description": "Occupied: at least one current occupant; Moving in: only upcoming occupants; Vacant: neither"
+                      },
+                      "occupants": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "residentId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "description": "owner, tenant or resident (household member)"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "Current",
+                                "Upcoming",
+                                "Ended"
+                              ],
+                              "description": "Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed"
+                            },
+                            "leaseReference": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "startsAt": {
+                              "type": "string",
+                              "nullable": true,
+                              "format": "date-time"
+                            },
+                            "endsAt": {
+                              "type": "string",
+                              "nullable": true,
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "residentId",
+                            "name",
+                            "kind",
+                            "status",
+                            "leaseReference",
+                            "startsAt",
+                            "endsAt"
+                          ]
+                        }
+                      },
+                      "openRequests": {
+                        "type": "integer",
+                        "description": "Open cases plus active work orders on this unit"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "floor",
+                      "buildingId",
+                      "buildingCode",
+                      "buildingName",
+                      "occupancy",
+                      "occupants",
+                      "openRequests"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access required"
+          }
+        }
+      }
+    },
+    "/v1/properties/units/{id}": {
+      "get": {
+        "summary": "Unit detail: occupants, requests (cases and work orders) and move-ins (managers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "floor": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "buildingId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "buildingCode": {
+                      "type": "string"
+                    },
+                    "buildingName": {
+                      "type": "string"
+                    },
+                    "occupancy": {
+                      "type": "string",
+                      "enum": [
+                        "Occupied",
+                        "Moving in",
+                        "Vacant"
+                      ],
+                      "description": "Occupied: at least one current occupant; Moving in: only upcoming occupants; Vacant: neither"
+                    },
+                    "occupants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "residentId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "owner, tenant or resident (household member)"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "Current",
+                              "Upcoming",
+                              "Ended"
+                            ],
+                            "description": "Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed"
+                          },
+                          "leaseReference": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "startsAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          },
+                          "endsAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "residentId",
+                          "name",
+                          "kind",
+                          "status",
+                          "leaseReference",
+                          "startsAt",
+                          "endsAt"
+                        ]
+                      }
+                    },
+                    "openRequests": {
+                      "type": "integer",
+                      "description": "Open cases plus active work orders on this unit"
+                    },
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "case",
+                              "work_order"
+                            ]
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "priority": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isOpen": {
+                            "type": "boolean"
+                          },
+                          "unitCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "source",
+                          "reference",
+                          "type",
+                          "title",
+                          "status",
+                          "priority",
+                          "isOpen",
+                          "unitCode",
+                          "createdAt"
+                        ]
+                      },
+                      "description": "Newest first"
+                    },
+                    "moveIns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "residentName": {
+                            "type": "string"
+                          },
+                          "slotLabel": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "scheduledAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          },
+                          "tasks": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "owner": {
+                                  "type": "string"
+                                },
+                                "isDone": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "owner",
+                                "isDone"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reference",
+                          "residentName",
+                          "slotLabel",
+                          "status",
+                          "scheduledAt",
+                          "tasks"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "floor",
+                    "buildingId",
+                    "buildingCode",
+                    "buildingName",
+                    "occupancy",
+                    "occupants",
+                    "openRequests",
+                    "requests",
+                    "moveIns"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access required"
+          },
+          "404": {
+            "description": "Unit not found at this property"
+          }
+        }
+      }
+    },
+    "/v1/residents": {
+      "get": {
+        "summary": "Residents of the signed-in property (an occupancy here or a resident role here); search name, email or unit code (managers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "Matches name, email or unit code"
+            },
+            "required": false,
+            "description": "Matches name, email or unit code",
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Residents ordered by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "isActive": {
+                        "type": "boolean"
+                      },
+                      "roles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Resident roles at this property"
+                      },
+                      "occupancies": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "unitId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "unitCode": {
+                              "type": "string"
+                            },
+                            "buildingName": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "description": "owner, tenant or resident (household member)"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "Current",
+                                "Upcoming",
+                                "Ended"
+                              ],
+                              "description": "Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed"
+                            },
+                            "leaseReference": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "startsAt": {
+                              "type": "string",
+                              "nullable": true,
+                              "format": "date-time"
+                            },
+                            "endsAt": {
+                              "type": "string",
+                              "nullable": true,
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "unitId",
+                            "unitCode",
+                            "buildingName",
+                            "kind",
+                            "status",
+                            "leaseReference",
+                            "startsAt",
+                            "endsAt"
+                          ]
+                        }
+                      },
+                      "openRequests": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "email",
+                      "isActive",
+                      "roles",
+                      "occupancies",
+                      "openRequests"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access required"
+          }
+        }
+      }
+    },
+    "/v1/residents/{id}": {
+      "get": {
+        "summary": "Resident profile: occupancies, documents they uploaded, onboarding checklist, move-ins, household and requests (managers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resident profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Resident roles at this property"
+                    },
+                    "occupancies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "unitId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "unitCode": {
+                            "type": "string"
+                          },
+                          "buildingName": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "owner, tenant or resident (household member)"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "Current",
+                              "Upcoming",
+                              "Ended"
+                            ],
+                            "description": "Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed"
+                          },
+                          "leaseReference": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "startsAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          },
+                          "endsAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "unitId",
+                          "unitCode",
+                          "buildingName",
+                          "kind",
+                          "status",
+                          "leaseReference",
+                          "startsAt",
+                          "endsAt"
+                        ]
+                      }
+                    },
+                    "openRequests": {
+                      "type": "integer"
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "Upload kind, e.g. tenancy-contract, emirates-id"
+                          },
+                          "contentType": {
+                            "type": "string"
+                          },
+                          "byteLength": {
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "contentType",
+                          "byteLength",
+                          "createdAt"
+                        ]
+                      },
+                      "description": "Files this resident uploaded at this property; download with GET /v1/files/{id}/url"
+                    },
+                    "onboarding": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "caseId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "todo",
+                                  "wait",
+                                  "done",
+                                  "blocked",
+                                  "na"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "label",
+                              "status"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "caseId",
+                        "reference",
+                        "status",
+                        "ready",
+                        "items"
+                      ],
+                      "description": "The resident's onboarding case checklist, null when there is none"
+                    },
+                    "moveIns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "residentName": {
+                            "type": "string"
+                          },
+                          "slotLabel": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "scheduledAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          },
+                          "tasks": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "owner": {
+                                  "type": "string"
+                                },
+                                "isDone": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "owner",
+                                "isDone"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reference",
+                          "residentName",
+                          "slotLabel",
+                          "status",
+                          "scheduledAt",
+                          "tasks"
+                        ]
+                      }
+                    },
+                    "household": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "residentId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "unitCode": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "owner, tenant or resident (household member)"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "Current",
+                              "Upcoming",
+                              "Ended"
+                            ],
+                            "description": "Current: started (or no start date) and not ended; Upcoming: starts later; Ended: end date passed"
+                          }
+                        },
+                        "required": [
+                          "residentId",
+                          "name",
+                          "unitCode",
+                          "kind",
+                          "status"
+                        ]
+                      },
+                      "description": "Other people with an occupancy in the same units"
+                    },
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "case",
+                              "work_order"
+                            ]
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "priority": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isOpen": {
+                            "type": "boolean"
+                          },
+                          "unitCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "source",
+                          "reference",
+                          "type",
+                          "title",
+                          "status",
+                          "priority",
+                          "isOpen",
+                          "unitCode",
+                          "createdAt"
+                        ]
+                      },
+                      "description": "Cases they raised and cases and work orders on their units, newest first"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "isActive",
+                    "roles",
+                    "occupancies",
+                    "openRequests",
+                    "documents",
+                    "onboarding",
+                    "moveIns",
+                    "household",
+                    "requests"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access required"
+          },
+          "404": {
+            "description": "Not a resident of this property"
+          }
+        }
+      }
+    },
+    "/v1/maintenance/technicians": {
+      "get": {
+        "summary": "Technicians of the signed-in property with skills, building, shift and open jobs (maintenance reviewers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Technicians",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "staffId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "skills": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "building": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "shift": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "openJobs": {
+                        "type": "integer",
+                        "description": "Active work orders plus extra load"
+                      },
+                      "isOverloaded": {
+                        "type": "boolean",
+                        "description": "openJobs at or above the overload threshold"
+                      }
+                    },
+                    "required": [
+                      "staffId",
+                      "name",
+                      "code",
+                      "skills",
+                      "building",
+                      "shift",
+                      "openJobs",
+                      "isOverloaded"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a manager or maintenance supervisor"
+          }
+        }
+      }
+    },
+    "/v1/audit": {
+      "get": {
+        "summary": "Audit log: every agent and staff action for the signed-in property, newest first, keyset-paginated; filter by agent, user, Dubai date range and entity reference (managers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "description": "Agent id, or \"none\" for actions by people only"
+            },
+            "required": false,
+            "description": "Agent id, or \"none\" for actions by people only",
+            "name": "agent",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Part of the actor name, case-insensitive"
+            },
+            "required": false,
+            "description": "Part of the actor name, case-insensitive",
+            "name": "user",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "First Dubai calendar day to include"
+            },
+            "required": false,
+            "description": "First Dubai calendar day to include",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Last Dubai calendar day to include"
+            },
+            "required": false,
+            "description": "Last Dubai calendar day to include",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "description": "Reference or part of one mentioned in the action or outcome, such as MNT-2379 or APR-"
+            },
+            "required": false,
+            "description": "Reference or part of one mentioned in the action or outcome, such as MNT-2379 or APR-",
+            "name": "entity",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "nextCursor from the previous page"
+            },
+            "required": false,
+            "description": "nextCursor from the previous page",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of audit entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "occurredAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "agent": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "actorName": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "outcome": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "occurredAt",
+                          "agent",
+                          "actorName",
+                          "action",
+                          "source",
+                          "outcome"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Pass as cursor for the next (older) page; null on the last page"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter or cursor"
+          },
+          "403": {
+            "description": "Not a manager"
+          }
+        }
+      }
+    },
+    "/v1/audit/export": {
+      "get": {
+        "summary": "Download the filtered audit log as CSV, newest first, up to 10,000 rows (X-Row-Count, X-Truncated headers); the export is itself audited (managers)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "description": "Agent id, or \"none\" for actions by people only"
+            },
+            "required": false,
+            "description": "Agent id, or \"none\" for actions by people only",
+            "name": "agent",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Part of the actor name, case-insensitive"
+            },
+            "required": false,
+            "description": "Part of the actor name, case-insensitive",
+            "name": "user",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "First Dubai calendar day to include"
+            },
+            "required": false,
+            "description": "First Dubai calendar day to include",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Last Dubai calendar day to include"
+            },
+            "required": false,
+            "description": "Last Dubai calendar day to include",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "description": "Reference or part of one mentioned in the action or outcome, such as MNT-2379 or APR-"
+            },
+            "required": false,
+            "description": "Reference or part of one mentioned in the action or outcome, such as MNT-2379 or APR-",
+            "name": "entity",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter"
+          },
+          "403": {
+            "description": "Not a manager"
           }
         }
       }

@@ -21,3 +21,8 @@ export function timeAgo(iso: string, now: Date = new Date(), locale = 'en-GB'): 
   if (m < 1440) return `${Math.round(m / 60)} h ago`;
   return formatDate(iso, locale);
 }
+
+/** "1 Dec 2026": a calendar day with the year (leases, move-in dates). */
+export function formatDay(iso: string, locale = 'en-GB'): string {
+  return new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: TIME_ZONE });
+}

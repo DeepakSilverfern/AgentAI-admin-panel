@@ -17,7 +17,7 @@ Sign in with an admin-panel role (`admin@marinacrest.test`, `karan@marinacrest.t
 | Script | What it does |
 | --- | --- |
 | `pnpm test` | Vitest + Testing Library unit tests |
-| `pnpm test:e2e` | Playwright. Needs the backend running and `E2E_PASSWORD` set to the backend `SEED_PASSWORD` |
+| `pnpm test:e2e` | Playwright. Needs the backend running with the seed (three properties for the admin) and `API_RATE_LIMIT_PER_MINUTE=1000` in its `.env`, and `E2E_PASSWORD` set to the backend `SEED_PASSWORD`. `tests/policies.spec.ts` also needs the backend job worker (`pnpm dev:worker`) and Ollama, and publishes new versions of Pet policy and Parking rules |
 | `pnpm typecheck` / `pnpm lint` / `pnpm build` | Checks |
 
 ## How auth works

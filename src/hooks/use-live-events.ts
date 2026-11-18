@@ -5,16 +5,29 @@ import { useEffect, useState } from 'react';
 import { connectSocket } from '@/lib/socket';
 import { queryKeys } from '@/lib/query-client';
 
+// Work orders also change open-request counts on units and residents.
+const workOrderChange: QueryKey[] = [queryKeys.workOrders, queryKeys.dashboard, queryKeys.agentActions, queryKeys.properties, queryKeys.residents];
+
 /** Socket event -> queries to refetch (events documented in docs/api-contract/events.md). */
 export const EVENT_INVALIDATIONS: Record<string, QueryKey[]> = {
-  'approval:requested': [queryKeys.approvals, queryKeys.dashboard],
+  // An agent requesting an approval is also an agent-attributed audit action.
+  'approval:requested': [queryKeys.approvals, queryKeys.dashboard, queryKeys.agentActions],
   'approval:decided': [queryKeys.approvals, queryKeys.dashboard],
   'agent:updated': [queryKeys.agentCentre],
+  'agent.step': [queryKeys.agentActions],
   'policy:published': [queryKeys.policies],
-  'policy.draft_ready': [queryKeys.policies],
+  'policy.draft_ready': [queryKeys.policies, queryKeys.agentActions],
   'preferences:updated': [queryKeys.preferences],
-  'case:updated': [queryKeys.dashboard],
+  'case:updated': [queryKeys.dashboard, queryKeys.properties, queryKeys.residents],
+  'move_in:updated': [queryKeys.properties, queryKeys.residents],
   'handoff:opened': [queryKeys.agentCentre, queryKeys.dashboard],
+  'work_order:updated': workOrderChange,
+  'work_order:assigned': workOrderChange,
+  'work_order:missed': workOrderChange,
+  'work_order:sla_at_risk': workOrderChange,
+  'work_order:reopened': workOrderChange,
+  'work_order:closed': workOrderChange,
+  'emergency:followup': workOrderChange,
 };
 
 export type ConnectionState = 'connecting' | 'connected' | 'disconnected';
