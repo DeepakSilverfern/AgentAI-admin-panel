@@ -1,0 +1,320 @@
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
+import { Brand } from '@/components/layout/brand-mark';
+import { PageHeader } from '@/components/layout/page-header';
+import { PropertySwitcher } from '@/components/layout/property-switcher';
+import { SidebarNav } from '@/components/layout/sidebar-nav';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { LiveCountBadge } from '@/components/shared/live-count-badge';
+import {
+  AgentPill,
+  AgentTrace,
+  Banner,
+  Button,
+  Card,
+  Checkbox,
+  Chip,
+  ChipGroup,
+  ConfirmDialog,
+  DataTable,
+  Dialog,
+  EmptyState,
+  FileUpload,
+  FormField,
+  Input,
+  Kpi,
+  KpiGrid,
+  Pill,
+  Select,
+  Skeleton,
+  Textarea,
+  Toast,
+  type DataTableColumn,
+} from '@/components/ui';
+import { MuteToggle } from '@/components/voice/mute-toggle';
+
+const TRACE = [
+  { stage: 'understand', text: 'Resident asked to register a 30 kg golden retriever for A-1204.' },
+  { stage: 'check', text: 'Community Handbook v3.2 §7.1 allows dogs up to 25 kg.' },
+  { stage: 'decide', text: 'Above the limit, so an exception is needed. Agents can’t approve exceptions.' },
+  { stage: 'execute', text: 'Created approval APR-2423 for the Property Admin.' },
+  { stage: 'follow_through', text: 'Told the resident the admin will decide and they’ll be notified.' },
+];
+
+type WorkOrder = { id: string; title: string; where: string; tech: string; priority: string; status: string; sla: string; overdue?: boolean };
+const WORK_ORDERS: WorkOrder[] = [
+  { id: 'MNT-2379', title: 'Kitchen tap leaking under sink', where: 'B-0807', tech: 'Joseph Mensah', priority: 'P3', status: 'Assigned', sla: 'Overdue by 2 h', overdue: true },
+  { id: 'MNT-2381', title: 'Corridor lights out near lift lobby', where: 'Tower B, floor 9', tech: 'Hassan Ali', priority: 'P2', status: 'In progress', sla: 'Due in 3 h' },
+  { id: 'MNT-2401', title: 'Water flooding bathroom', where: 'A-1204', tech: 'Ravi Kumar', priority: 'P1', status: 'En route', sla: 'Due in 25 min' },
+];
+const WO_COLUMNS: DataTableColumn<WorkOrder>[] = [
+  { key: 'id', header: 'Work order', cell: (w) => <b>{w.id}</b> },
+  { key: 'title', header: 'Issue', cell: (w) => w.title },
+  { key: 'where', header: 'Where', cell: (w) => w.where },
+  { key: 'tech', header: 'Technician', cell: (w) => w.tech },
+  { key: 'priority', header: 'Priority', cell: (w) => <Pill tone={w.priority === 'P1' ? 'danger' : 'neutral'}>{w.priority}</Pill> },
+  { key: 'status', header: 'Status', cell: (w) => w.status },
+  { key: 'sla', header: 'SLA', className: 'whitespace-nowrap text-small', cell: (w) => <span className={w.overdue ? 'text-danger' : undefined}>{w.sla}</span> },
+];
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mb-7">
+      <h2 className="mb-2.5 text-section">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Live trace that steps through the five stages, then finishes, then restarts. */
+function useLiveTrace() {
+  const [n, setN] = useState(1);
+  useEffect(() => {
+    const t = setInterval(() => setN((x) => (x >= 7 ? 1 : x + 1)), 1200);
+    return () => clearInterval(t);
+  }, []);
+  return { steps: TRACE.slice(0, Math.min(n, 5)), live: n <= 5 };
+}
+
+function Showcase({ scope }: { scope: 'light' | 'dark' }) {
+  const [dialog, setDialog] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [muted, setMuted] = useState(false);
+  const [files, setFiles] = useState<string | null>(null);
+  const trace = useLiveTrace();
+
+  return (
+    <div data-theme-scope={scope} className="min-w-0 rounded-panel border border-line p-5.5">
+      <p className="mb-4 text-label font-semibold uppercase text-muted">{scope} theme</p>
+
+      <Section title="Brand and top bar controls">
+        <div className="flex flex-wrap items-center gap-2">
+          <Brand subtitle="Admin portal" />
+          <PropertySwitcher
+            properties={[
+              { id: 'p1', name: 'Marina Crest Residences' },
+              { id: 'p2', name: 'Palm View Towers' },
+            ]}
+            currentId="p1"
+            onChange={() => {}}
+          />
+          <ThemeToggle theme={scope} onToggle={() => {}} />
+          <MuteToggle muted={muted} onToggle={() => setMuted((m) => !m)} />
+        </div>
+      </Section>
+
+      <Section title="Sidebar navigation">
+        <div className="max-w-nav">
+          <SidebarNav
+            heading="Marina Crest Residences"
+            currentHref="/"
+            items={[
+              { href: '/', label: 'Dashboard' },
+              { href: '/agents', label: 'AI Agent Centre' },
+              { href: '/approvals', label: 'Approvals', count: 3 },
+              { href: '/maintenance', label: 'Maintenance' },
+            ]}
+          />
+        </div>
+      </Section>
+
+      <Section title="Page header">
+        <PageHeader
+          title="Maintenance"
+          description="Work orders, technicians and SLAs."
+          actions={<Button variant="primary">Which tasks are at risk today?</Button>}
+        />
+      </Section>
+
+      <Section title="Buttons">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button>Review</Button>
+          <Button variant="primary">Publish policy</Button>
+          <Button variant="success">Approve</Button>
+          <Button variant="danger">Reject</Button>
+          <Button disabled>Disabled</Button>
+          <Button size="sm">View actions</Button>
+          <Button size="sm" variant="primary">
+            Resume agent
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="Pills and count">
+        <div className="flex flex-wrap items-center gap-2">
+          <Pill>P3</Pill>
+          <Pill tone="info">Read by AI</Pill>
+          <Pill tone="success">Active</Pill>
+          <Pill tone="danger">Overdue by 2 h</Pill>
+          <Pill tone="agent">Due in 3 h</Pill>
+          <AgentPill agent="Policy" suffix />
+          <Pill tone="sample">Sample</Pill>
+          <LiveCountBadge count={3} label="waiting" />
+        </div>
+      </Section>
+
+      <Section title="KPIs">
+        <KpiGrid>
+          <Kpi value={10} label="Open requests" />
+          <Kpi value={3} label="Work orders at SLA risk" alert />
+          <Kpi value="93%" label="Within SLA, last 30 days" sample />
+        </KpiGrid>
+      </Section>
+
+      <Section title="Cards">
+        <div className="grid gap-3">
+          <Card variant="panel" title="Waiting for your decision">
+            <div className="flex items-start gap-2.5">
+              <div className="flex-1">
+                <b>Golden retriever above weight limit</b>
+                <div className="text-small text-muted">Pet policy exception · A-1204 · from Policy agent</div>
+              </div>
+              <Button size="sm">Review</Button>
+            </div>
+          </Card>
+          <Card title="Maintenance & Repair" actions={<Pill tone="success">Active</Pill>}>
+            <p className="text-small text-muted">1 actions today · 512 handled in 30 days</p>
+          </Card>
+          <Card inactive title="Visitor & Access Management" actions={<Pill tone="danger">Paused</Pill>}>
+            <p className="text-small text-muted">Requests go to the concierge desk while paused.</p>
+          </Card>
+          <Card variant="panel" highlight="agent" title={<><AgentPill agent="Work order agent" /> Tasks at risk today</>}>
+            <p className="text-small text-muted">Based on open work orders, SLA deadlines, technician workload and repeat visits.</p>
+          </Card>
+        </div>
+      </Section>
+
+      <Section title="Agent trace">
+        <Card>
+          <p className="mb-2 text-label font-semibold text-muted">Live (cycles through the stages)</p>
+          <AgentTrace steps={trace.steps} source="Community Handbook v3.2, §7.1" live={trace.live} />
+          <p className="mb-2 mt-3 text-label font-semibold text-muted">Done</p>
+          <AgentTrace steps={TRACE} source="Community Handbook v3.2, §7.1" live={false} />
+          <p className="mb-2 mt-3 text-label font-semibold text-muted">Handed off after Check</p>
+          <AgentTrace steps={TRACE.slice(0, 2)} live={false} />
+        </Card>
+      </Section>
+
+      <Section title="Chips">
+        <ChipGroup>
+          <Chip>What’s waiting for me?</Chip>
+          <Chip>Approve the pet exception</Chip>
+          <Chip solid>Approve all</Chip>
+        </ChipGroup>
+      </Section>
+
+      <Section title="Banners">
+        <Banner>Emergency MNT-2401: Water flooding bathroom, A-1204. Ravi Kumar on the way, due in 25 min.</Banner>
+        <Banner tone="agent" action={<Button size="sm">Reassign to Hassan Ali</Button>}>
+          Missed visit MNT-2379: Joseph Mensah didn’t arrive for B-0807. Resident has been told and offered options.
+        </Banner>
+      </Section>
+
+      <Section title="Data table">
+        <DataTable caption="Work orders" columns={WO_COLUMNS} rows={WORK_ORDERS} rowKey={(w) => w.id} />
+        <div className="mt-3">
+          <DataTable caption="Audit log" columns={WO_COLUMNS} rows={[]} rowKey={(w) => w.id} empty="No actions yet." />
+        </div>
+      </Section>
+
+      <Section title="Form controls">
+        <Card>
+          <div className="grid gap-x-3 sm:grid-cols-2">
+            <FormField label="Title">
+              <Input defaultValue="Pet policy" />
+            </FormField>
+            <FormField label="Area">
+              <Select
+                defaultValue="pet"
+                options={[
+                  { value: 'pet', label: 'Pets' },
+                  { value: 'parking', label: 'Parking' },
+                  { value: 'renovation', label: 'Renovation' },
+                ]}
+              />
+            </FormField>
+            <FormField label="Effective date" hint="Shown to residents with the rule.">
+              <Input placeholder="e.g. 1 Jan 2027" />
+            </FormField>
+            <FormField label="Version" error="Enter a version, for example v3.3">
+              <Input />
+            </FormField>
+          </div>
+          <FormField label="Rules residents are told">
+            <Textarea rows={3} defaultValue={'Residents may keep up to 2 pets per apartment.\nDogs weighing up to {petMaxKg} kg are permitted.'} />
+          </FormField>
+          <div className="mt-3 grid gap-1.5">
+            <Checkbox label="Weight limit confirmed with the board" />
+            <Checkbox boxed label="Add as a separate policy" description="Agents start using it as soon as you publish." />
+            <Checkbox label="Disabled option" disabled />
+          </div>
+        </Card>
+      </Section>
+
+      <Section title="File upload">
+        <FileUpload
+          label="Choose a file (TXT, Markdown, Word or PDF)"
+          accept=".txt,.md,.docx,.pdf,text/plain"
+          onFiles={(f) => setFiles(f.map((x) => x.name).join(', '))}
+          status={files ? `Selected ${files}` : null}
+        />
+      </Section>
+
+      <Section title="Empty state and skeleton">
+        <EmptyState>Nothing waiting.</EmptyState>
+        <div className="mt-3 grid gap-2" role="status" aria-label="Loading">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-mark w-1/2" />
+        </div>
+      </Section>
+
+      <Section title="Dialogs and toast">
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setDialog(true)}>Open dialog</Button>
+          <Button variant="danger" onClick={() => setConfirm(true)}>
+            Open confirm dialog
+          </Button>
+          <Button onClick={() => setToast('Approved APR-2423')}>Show toast</Button>
+        </div>
+        <Dialog
+          open={dialog}
+          onClose={() => setDialog(false)}
+          title="Pause the visitor agent?"
+          description="Visitor requests go to the concierge desk until you resume it."
+          footer={
+            <>
+              <Button onClick={() => setDialog(false)}>Cancel</Button>
+              <Button variant="primary" onClick={() => setDialog(false)}>
+                Pause agent
+              </Button>
+            </>
+          }
+        />
+        <ConfirmDialog
+          open={confirm}
+          title="Reject this request?"
+          message="The resident is told it was rejected. This can’t be undone."
+          confirmLabel="Reject"
+          onConfirm={() => setConfirm(false)}
+          onCancel={() => setConfirm(false)}
+        />
+        <Toast message={toast} onDismiss={() => setToast(null)} />
+      </Section>
+    </div>
+  );
+}
+
+export function ComponentDemo() {
+  return (
+    <main className="mx-auto max-w-page px-5 py-5.5">
+      <PageHeader title="Components" description="Every reusable component, in light and dark. Dev only." />
+      <div className="grid items-start gap-5.5 wide:grid-cols-2">
+        <Showcase scope="light" />
+        <Showcase scope="dark" />
+      </div>
+    </main>
+  );
+}

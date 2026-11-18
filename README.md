@@ -1,4 +1,33 @@
 # admin-panel
 
 Part of the Resident Services AI Platform. See CLAUDE.md for structure and rules.
-Next step: open Claude Code here (`claude`) and paste prompt ADM-1 from the implementation guide.
+
+## Run locally
+
+1. A running resident-backend (see its README) with the seed loaded.
+2. `cp .env.example .env.local` and set `API_URL` / `SOCKET_URL` (default `http://localhost:3000`).
+3. `pnpm install`
+4. `pnpm api:sync` downloads `/v1/openapi.json` and `/v1/events.md` into `docs/api-contract/` and regenerates `src/lib/api/schema.d.ts`. Re-run whenever the backend announces a contract change.
+5. `pnpm dev` serves the app at http://localhost:3001. Component demo (dev only): http://localhost:3001/dev/components
+
+Sign in with an admin-panel role (`admin@marinacrest.test`, `karan@marinacrest.test` from the seed). Resident and front-line staff accounts are refused.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `pnpm test` | Vitest + Testing Library unit tests |
+| `pnpm test:e2e` | Playwright. Needs the backend running and `E2E_PASSWORD` set to the backend `SEED_PASSWORD` |
+| `pnpm typecheck` / `pnpm lint` / `pnpm build` | Checks |
+
+## How auth works
+
+- `POST /api/auth/login` calls `POST /v1/auth/login`, then `GET /v1/me`. Accounts without an admin-panel role are refused and their new session is revoked.
+- Tokens live only in httpOnly cookies (`rs_admin_access`, and `rs_admin_refresh` scoped to `/api/auth`).
+- The browser calls the backend through the same-origin proxy `/api/v1/*`, which adds the bearer token. `src/lib/api/client.ts` refreshes once on 401 and retries.
+- Socket.IO gets a short-lived token from `/api/auth/socket-token` on every (re)connect.
+- Screen visibility per role (`src/lib/auth.ts`) mirrors the backend `permissionService`; the backend still enforces every call.
+
+## Known contract gaps (needs resident-backend)
+
+- No property list or property name: `GET /v1/me` returns only `propertyId`, so the property switcher shows "Current property" and can't switch. Needed: the user's accessible properties with names (e.g. on `/v1/me`), and a way to switch property without re-entering the password.
