@@ -44,7 +44,10 @@ import {
   Toast,
   type DataTableColumn,
 } from '@/components/ui';
+import { MicButton } from '@/components/voice/mic-button';
 import { MuteToggle } from '@/components/voice/mute-toggle';
+import { PlayButton } from '@/components/voice/play-button';
+import { VoiceAssistant, type VoiceState } from '@/components/voice/voice-assistant';
 
 const TRACE = [
   { stage: 'understand', text: 'Resident asked to register a 30 kg golden retriever for A-1204.' },
@@ -96,6 +99,9 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
   const [target, setTarget] = useState('replace');
   const [muted, setMuted] = useState(false);
   const [files, setFiles] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [voiceState, setVoiceState] = useState<VoiceState>('idle');
   const trace = useLiveTrace();
 
   return (
@@ -364,6 +370,31 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-mark w-1/2" />
         </div>
+      </Section>
+
+      <Section title="Voice">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <MicButton floating={false} listening={listening} onClick={() => setListening((l) => !l)} />
+          <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
+        </div>
+        <VoiceAssistant
+          floating={false}
+          portalLabel="Admin portal"
+          state={voiceState}
+          heard="Approve the pet exception"
+          reply="Approve APR-2423, golden retriever above weight limit for A-1204? Say yes or no."
+          confirmPrompt="Approve APR-2423?"
+          canSpeak
+          suggestions={['What’s waiting for me?', 'Approve the pet exception', 'Pause the visitor agent']}
+          muted={muted}
+          onToggleMute={() => setMuted((m) => !m)}
+          canPlay
+          replyPlaying={playing}
+          onToggleReplyPlay={() => setPlaying((p) => !p)}
+          onClose={() => {}}
+          onMic={() => setVoiceState((v) => (v === 'listening' ? 'idle' : 'listening'))}
+          onCommand={() => {}}
+        />
       </Section>
 
       <Section title="Dialogs and toast">

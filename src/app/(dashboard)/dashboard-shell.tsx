@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
 import type { NavItem } from '@/components/layout/sidebar-nav';
 import { useDashboard } from '@/features/dashboard';
+import { ADMIN_SUGGESTIONS, VoiceController } from '@/features/voice';
 import { useLiveEvents } from '@/hooks/use-live-events';
 import { useMute } from '@/hooks/use-mute';
 import { useTheme } from '@/hooks/use-theme';
@@ -22,6 +23,9 @@ const NAV: Array<{ screen: Screen; href: string; label: string }> = [
   { screen: 'residents', href: '/residents', label: 'Residents' },
   { screen: 'audit', href: '/audit', label: 'Audit log' },
 ];
+
+/** Maintenance supervisors only see Maintenance, so only suggest what they can do there. */
+const SUPERVISOR_SUGGESTIONS = ['Which tasks are at risk today?', 'Open maintenance'] as const;
 
 function currentHref(pathname: string): string {
   if (pathname === '/') return '/';
@@ -105,6 +109,12 @@ export function DashboardShell({ me, socketUrl, children }: DashboardShellProps)
     >
       {children}
       <Toast message={notice} onDismiss={() => setNotice(null)} />
+      <VoiceController
+        muted={mute.muted}
+        onToggleMute={mute.toggle}
+        muteDisabled={!mute.ready || mute.saving}
+        suggestions={canSee(me.roles, 'dashboard') ? ADMIN_SUGGESTIONS : SUPERVISOR_SUGGESTIONS}
+      />
     </AppShell>
   );
 }
