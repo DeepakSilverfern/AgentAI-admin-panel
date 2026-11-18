@@ -39,6 +39,11 @@ export function canSee(roles: readonly Role[], screen: Screen): boolean {
   return roles.some((r) => screenRoles[screen].includes(r));
 }
 
+/** Pause or resume agents (backend agent:configure: super admins and property admins). */
+export function canConfigureAgents(roles: readonly Role[]): boolean {
+  return roles.some((r) => r === 'super_admin' || r === 'property_admin');
+}
+
 /** First screen a role can open, used as the landing page. */
 export function homeScreen(roles: readonly Role[]): Screen | null {
   const order: Screen[] = ['dashboard', 'maintenance', 'approvals', 'policies'];
