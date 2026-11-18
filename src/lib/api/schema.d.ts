@@ -202,6 +202,36 @@ export interface paths {
                         };
                     };
                 };
+                /** @description PROPERTY_REQUIRED: the user can sign in to several properties; retry with propertyId from error.details.properties */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                code: "PROPERTY_REQUIRED";
+                                message: string;
+                                /** @description Properties the user can sign in to; sent only after the password is verified */
+                                details?: {
+                                    properties: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        name: string;
+                                    }[];
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid email or password */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
         delete?: never;
@@ -258,6 +288,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/switch-property": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move the session to another accessible property without re-entering the password; revokes the given refresh token */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        refreshToken: string;
+                        /** Format: uuid */
+                        propertyId: string;
+                        /** Format: uuid */
+                        unitId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Access and refresh tokens for the new property */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            accessToken: string;
+                            refreshToken: string;
+                            /** @enum {string} */
+                            tokenType: "Bearer";
+                            expiresIn: number;
+                        };
+                    };
+                };
+                /** @description Refresh token invalid or not this user's */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No access to that property */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -305,7 +401,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Current user and scope */
+        /** Current user and scope, with the signed-in property name and every property the user can switch to */
         get: {
             parameters: {
                 query?: never;
@@ -332,6 +428,16 @@ export interface paths {
                             propertyId: string;
                             /** Format: uuid */
                             unitId: string | null;
+                            /** @description Name of the signed-in property */
+                            propertyName?: string;
+                            /** @description Every property this user can sign in to, sorted by name; switch with POST /v1/auth/switch-property */
+                            properties?: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                /** @description Roles the user holds at this property; empty for occupancy-only residents */
+                                roles: ("super_admin" | "property_admin" | "community_manager" | "concierge" | "maintenance_supervisor" | "technician" | "security" | "finance" | "resident_owner" | "resident_tenant" | "authorised_occupant")[];
+                            }[];
                         };
                     };
                 };

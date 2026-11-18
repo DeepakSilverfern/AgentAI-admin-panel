@@ -188,6 +188,70 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "PROPERTY_REQUIRED: the user can sign in to several properties; retry with propertyId from error.details.properties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PROPERTY_REQUIRED"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {
+                            "properties": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "properties"
+                          ],
+                          "description": "Properties the user can sign in to; sent only after the password is verified"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid email or password"
           }
         }
       }
@@ -250,6 +314,84 @@
         }
       }
     },
+    "/v1/auth/switch-property": {
+      "post": {
+        "summary": "Move the session to another accessible property without re-entering the password; revokes the given refresh token",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string",
+                    "minLength": 32
+                  },
+                  "propertyId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "unitId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "refreshToken",
+                  "propertyId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access and refresh tokens for the new property",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "tokenType": {
+                      "type": "string",
+                      "enum": [
+                        "Bearer"
+                      ]
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "accessToken",
+                    "refreshToken",
+                    "tokenType",
+                    "expiresIn"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh token invalid or not this user's"
+          },
+          "403": {
+            "description": "No access to that property"
+          }
+        }
+      }
+    },
     "/v1/auth/logout": {
       "post": {
         "summary": "Revoke refresh token",
@@ -285,7 +427,7 @@
     },
     "/v1/me": {
       "get": {
-        "summary": "Current user and scope",
+        "summary": "Current user and scope, with the signed-in property name and every property the user can switch to",
         "security": [
           {
             "bearerAuth": []
@@ -337,6 +479,51 @@
                       "type": "string",
                       "nullable": true,
                       "format": "uuid"
+                    },
+                    "propertyName": {
+                      "type": "string",
+                      "description": "Name of the signed-in property"
+                    },
+                    "properties": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "roles": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "super_admin",
+                                "property_admin",
+                                "community_manager",
+                                "concierge",
+                                "maintenance_supervisor",
+                                "technician",
+                                "security",
+                                "finance",
+                                "resident_owner",
+                                "resident_tenant",
+                                "authorised_occupant"
+                              ]
+                            },
+                            "description": "Roles the user holds at this property; empty for occupancy-only residents"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "roles"
+                        ]
+                      },
+                      "description": "Every property this user can sign in to, sorted by name; switch with POST /v1/auth/switch-property"
                     }
                   },
                   "required": [
