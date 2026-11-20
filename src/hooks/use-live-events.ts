@@ -17,6 +17,7 @@ export const EVENT_INVALIDATIONS: Record<string, QueryKey[]> = {
   'agent.step': [queryKeys.agentActions],
   'policy:published': [queryKeys.policies],
   'policy.draft_ready': [queryKeys.policies, queryKeys.agentActions],
+  'policy.draft_failed': [queryKeys.policies, queryKeys.agentActions],
   'preferences:updated': [queryKeys.preferences],
   'case:updated': [queryKeys.dashboard, queryKeys.properties, queryKeys.residents],
   'move_in:updated': [queryKeys.properties, queryKeys.residents],

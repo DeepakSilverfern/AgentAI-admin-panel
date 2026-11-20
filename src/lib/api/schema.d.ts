@@ -1478,9 +1478,38 @@ export interface paths {
                             senderId: string | null;
                             agent: string | null;
                             body: string;
-                            metadata: {
+                            metadata: ({
+                                card?: components["schemas"]["ChatCard"];
+                                /** @description Quick replies; tap = POST /actions { action: "say", arg: chip } */
+                                chips?: string[];
+                                source?: string;
+                                sources?: string[];
+                                /** @description Steps of the agent run that wrote this message (agent.step events, saved) */
+                                trace?: {
+                                    /** @description route, lookup, retrieve, check, act, answer, handoff or error */
+                                    stage: string;
+                                    tool?: string;
+                                    /** @enum {string} */
+                                    status: "ok" | "error" | "info";
+                                    source?: string;
+                                    detail?: string;
+                                }[];
+                                /** Format: uuid */
+                                runId?: string;
+                                /** @description The card or chips were answered */
+                                locked?: boolean;
+                                selectedAction?: {
+                                    action: string;
+                                    arg: string | null;
+                                };
+                                /** @description Person who wrote a human message, e.g. "Sara from the concierge desk" */
+                                senderName?: string;
+                                voice?: boolean;
+                                /** Format: uuid */
+                                handoffId?: string;
+                            } & {
                                 [key: string]: unknown;
-                            } | null;
+                            }) | null;
                             createdAt: string;
                         }[];
                     };
@@ -2881,6 +2910,457 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/me/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save this browser's Web Push subscription (PushSubscription.toJSON()) for the signed-in user; the same endpoint moves to whoever signed in last. Technicians get a push for new, reassigned and reopened work orders; payload JSON { title, body, url, tag } */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        endpoint: string;
+                        keys: {
+                            p256dh: string;
+                            auth: string;
+                        };
+                        expirationTime?: number | null;
+                        userAgent?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved subscription */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            endpoint: string;
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description PUSH_UNAVAILABLE: the server has no VAPID keys */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /** Remove this browser's subscription (on sign-out or when the user turns notifications off) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        endpoint: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Removed (or was not saved) */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signed-in resident's Home: needs-your-attention items (unanswered confirmation card, onboarding items to do), onboarding checklist, move-ins and upcoming visitors */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Home data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description The unit signed in to, for "A-1204, Tower A" */
+                            unit?: {
+                                code: string;
+                                buildingName: string;
+                            } | null;
+                            /** @description Unanswered confirmation cards first, then onboarding items to do */
+                            attention: {
+                                /**
+                                 * @description card: an unanswered confirmation in Ask AI; checklist: an onboarding item to do; start_onboarding: moving in without an onboarding case yet
+                                 * @enum {string}
+                                 */
+                                kind: "card" | "checklist" | "start_onboarding";
+                                label: string;
+                                /** @description Checklist item key (kind checklist) */
+                                key: string | null;
+                                /**
+                                 * Format: uuid
+                                 * @description Chat message holding the card (kind card)
+                                 */
+                                messageId: string | null;
+                            }[];
+                            onboarding: {
+                                /** Format: uuid */
+                                caseId: string;
+                                reference: string;
+                                status: string;
+                                ready: boolean;
+                                items: {
+                                    key: string;
+                                    label: string;
+                                    /** @enum {string} */
+                                    status: "todo" | "wait" | "done" | "blocked" | "na";
+                                }[];
+                            } | null;
+                            /** @description Move-ins booked for the resident or their unit, newest first */
+                            moveIns: {
+                                /** Format: uuid */
+                                id: string;
+                                reference: string;
+                                residentName: string;
+                                slotLabel: string;
+                                status: string;
+                                /** Format: date-time */
+                                scheduledAt: string | null;
+                                tasks: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    owner: string;
+                                    isDone: boolean;
+                                }[];
+                            }[];
+                            /** @description Registered visitors not yet checked in */
+                            upcomingVisitors: {
+                                /** Format: uuid */
+                                id: string;
+                                reference: string;
+                                /** Format: uuid */
+                                unitId: string;
+                                unitCode: string;
+                                names: string;
+                                type: string;
+                                visitDay: string | null;
+                                visitWindow: string | null;
+                                plate: string | null;
+                                passCode: string | null;
+                                status: string;
+                                /** Format: date-time */
+                                checkedInAt: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not a resident */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signed-in resident's cases and work orders (raised by them or on their unit), newest first, with technician and timeline */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description My requests */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            source: "case" | "work_order";
+                            reference: string;
+                            type: string;
+                            title: string;
+                            status: string;
+                            priority: string | null;
+                            isOpen: boolean;
+                            unitCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Agent that handled it, e.g. maintenance, onboarding, support */
+                            agent: string | null;
+                            /** @description Assigned technician (the work order, or the case's linked work order) */
+                            technicianName: string | null;
+                            /** @description Technician visit window, when there is one */
+                            visitWindow: string | null;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            /** @description Case and linked work order events, newest first */
+                            timeline: {
+                                text: string;
+                                /** Format: date-time */
+                                occurredAt: string;
+                            }[];
+                        }[];
+                    };
+                };
+                /** @description Not a resident */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the signed-in resident's requests (case or work order id) with its full timeline */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            source: "case" | "work_order";
+                            reference: string;
+                            type: string;
+                            title: string;
+                            status: string;
+                            priority: string | null;
+                            isOpen: boolean;
+                            unitCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Agent that handled it, e.g. maintenance, onboarding, support */
+                            agent: string | null;
+                            /** @description Assigned technician (the work order, or the case's linked work order) */
+                            technicianName: string | null;
+                            /** @description Technician visit window, when there is one */
+                            visitWindow: string | null;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            /** @description Case and linked work order events, newest first */
+                            timeline: {
+                                text: string;
+                                /** Format: date-time */
+                                occurredAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not one of this resident's requests */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/visitors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visitors registered for the signed-in resident's unit, newest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description My visitors */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            reference: string;
+                            /** Format: uuid */
+                            unitId: string;
+                            unitCode: string;
+                            names: string;
+                            type: string;
+                            visitDay: string | null;
+                            visitWindow: string | null;
+                            plate: string | null;
+                            passCode: string | null;
+                            status: string;
+                            /** Format: date-time */
+                            checkedInAt: string | null;
+                        }[];
+                    };
+                };
+                /** @description Not a resident */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in resident's Ask AI conversation (created if none), for GET/POST /v1/conversations/{id}/messages */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Conversation id */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            unitId: string | null;
+                        };
+                    };
+                };
+                /** @description Not a resident */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dashboard": {
         parameters: {
             query?: never;
@@ -4007,7 +4487,204 @@ export interface paths {
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        ChatCard: {
+            /** @enum {string} */
+            type: "docs_upload";
+            /** Format: uuid */
+            caseId: string | null;
+            items: {
+                key: string;
+                label: string;
+                hint?: string;
+                /** @description <input accept>, e.g. "application/pdf,image/*" */
+                accept: string;
+                /** @description POST /v1/files kind */
+                kind: string;
+                done: boolean;
+            }[];
+            /** @description Message text sent with the uploaded files, followed by "(Attached: <label>, file id <id>; …)" */
+            note: string;
+        } | {
+            /** @enum {string} */
+            type: "pet_docs";
+            /** Format: uuid */
+            caseId: string | null;
+            items: {
+                key: string;
+                label: string;
+                hint?: string;
+                /** @description <input accept>, e.g. "application/pdf,image/*" */
+                accept: string;
+                /** @description POST /v1/files kind */
+                kind: string;
+                done: boolean;
+            }[];
+            /** @description Message text sent with the uploaded files, followed by "(Attached: <label>, file id <id>; …)" */
+            note: string;
+        } | {
+            /** @enum {string} */
+            type: "checklist";
+            items: {
+                key: string;
+                label: string;
+                /** @enum {string} */
+                status: "todo" | "wait" | "done" | "blocked" | "na";
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "slots";
+            date: string;
+            dateLabel: string;
+            items: {
+                /** Format: date-time */
+                startsAt: string;
+                label: string;
+                available: boolean;
+                note: string | null;
+            }[];
+            /** @description One "Choose" per available slot (action slot, arg startsAt) */
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "confirm";
+            rows: string[][];
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "visitor_form";
+            names: string;
+            day: string;
+            days: string[];
+            window: string;
+            windows: string[];
+            plate: string;
+            /** @description Sentence template the app fills from the form and sends as the resident's message */
+            note: string;
+        } | {
+            /** @enum {string} */
+            type: "photo_attach";
+            accept: string;
+            kind: string;
+            label: string;
+            note: string;
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "verify";
+            /** Format: uuid */
+            workOrderId: string;
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "excask";
+            /** Format: uuid */
+            accessExceptionId: string;
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "time_window";
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "reschedule";
+            /** Format: uuid */
+            workOrderId?: string;
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        } | {
+            /** @enum {string} */
+            type: "yes_no";
+            buttons: {
+                action: string;
+                arg?: string;
+                label: string;
+                /** @description Extra words a typed reply can match, e.g. the slot time */
+                context?: string;
+                /** @description Shown as the resident's message when tapped; defaults to arg for say buttons, else the label */
+                reply?: string;
+                /** @description Filled style (the suggested choice) */
+                primary?: boolean;
+                disabled?: boolean;
+            }[];
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;

@@ -125,6 +125,22 @@ describe('UploadPanel', () => {
 });
 
 describe('DraftReview', () => {
+  it('stops showing "Reading" when the policy agent gives up, and offers to upload again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderWith(<DraftReview draftId="d1" />);
+      expect(await screen.findByRole('heading', { name: 'Reading Pet_Policy_Update_v3.3.txt' })).toBeInTheDocument();
+      draft = { ...ingesting, status: 'Failed' };
+      await act(() => vi.advanceTimersByTimeAsync(3_100));
+      expect(await screen.findByRole('heading', { name: 'Couldn’t read Pet_Policy_Update_v3.3.txt' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(screen.queryByRole('heading', { name: /^Reading/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Upload again' }));
+    expect(router.push).toHaveBeenCalledWith('/policies/upload');
+  });
+
   it('shows a live trace while reading, then the review form, and publishes as the next version', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

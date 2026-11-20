@@ -17,7 +17,715 @@
         "name": "token"
       }
     },
-    "schemas": {},
+    "schemas": {
+      "ChatCard": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "docs_upload"
+                ]
+              },
+              "caseId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "type": "string"
+                    },
+                    "accept": {
+                      "type": "string",
+                      "description": "<input accept>, e.g. \"application/pdf,image/*\""
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "POST /v1/files kind"
+                    },
+                    "done": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "accept",
+                    "kind",
+                    "done"
+                  ]
+                }
+              },
+              "note": {
+                "type": "string",
+                "description": "Message text sent with the uploaded files, followed by \"(Attached: <label>, file id <id>; …)\""
+              }
+            },
+            "required": [
+              "type",
+              "caseId",
+              "items",
+              "note"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pet_docs"
+                ]
+              },
+              "caseId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "type": "string"
+                    },
+                    "accept": {
+                      "type": "string",
+                      "description": "<input accept>, e.g. \"application/pdf,image/*\""
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "POST /v1/files kind"
+                    },
+                    "done": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "accept",
+                    "kind",
+                    "done"
+                  ]
+                }
+              },
+              "note": {
+                "type": "string",
+                "description": "Message text sent with the uploaded files, followed by \"(Attached: <label>, file id <id>; …)\""
+              }
+            },
+            "required": [
+              "type",
+              "caseId",
+              "items",
+              "note"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "checklist"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "todo",
+                        "wait",
+                        "done",
+                        "blocked",
+                        "na"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "status"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "items"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "slots"
+                ]
+              },
+              "date": {
+                "type": "string"
+              },
+              "dateLabel": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "startsAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "startsAt",
+                    "label",
+                    "available",
+                    "note"
+                  ]
+                }
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                },
+                "description": "One \"Choose\" per available slot (action slot, arg startsAt)"
+              }
+            },
+            "required": [
+              "type",
+              "date",
+              "dateLabel",
+              "items",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "confirm"
+                ]
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "rows",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "visitor_form"
+                ]
+              },
+              "names": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string"
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "window": {
+                "type": "string"
+              },
+              "windows": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "plate": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "description": "Sentence template the app fills from the form and sends as the resident's message"
+              }
+            },
+            "required": [
+              "type",
+              "names",
+              "day",
+              "days",
+              "window",
+              "windows",
+              "plate",
+              "note"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "photo_attach"
+                ]
+              },
+              "accept": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "accept",
+              "kind",
+              "label",
+              "note",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "verify"
+                ]
+              },
+              "workOrderId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "workOrderId",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "excask"
+                ]
+              },
+              "accessExceptionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "accessExceptionId",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "time_window"
+                ]
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reschedule"
+                ]
+              },
+              "workOrderId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "buttons"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "yes_no"
+                ]
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "arg": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "string",
+                      "description": "Extra words a typed reply can match, e.g. the slot time"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "description": "Shown as the resident's message when tapped; defaults to arg for say buttons, else the label"
+                    },
+                    "primary": {
+                      "type": "boolean",
+                      "description": "Filled style (the suggested choice)"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "buttons"
+            ]
+          }
+        ]
+      }
+    },
     "parameters": {}
   },
   "paths": {
@@ -3147,6 +3855,96 @@
                       "metadata": {
                         "type": "object",
                         "nullable": true,
+                        "properties": {
+                          "card": {
+                            "$ref": "#/components/schemas/ChatCard"
+                          },
+                          "chips": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Quick replies; tap = POST /actions { action: \"say\", arg: chip }"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "sources": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "trace": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "stage": {
+                                  "type": "string",
+                                  "description": "route, lookup, retrieve, check, act, answer, handoff or error"
+                                },
+                                "tool": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ok",
+                                    "error",
+                                    "info"
+                                  ]
+                                },
+                                "source": {
+                                  "type": "string"
+                                },
+                                "detail": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "stage",
+                                "status"
+                              ]
+                            },
+                            "description": "Steps of the agent run that wrote this message (agent.step events, saved)"
+                          },
+                          "runId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "locked": {
+                            "type": "boolean",
+                            "description": "The card or chips were answered"
+                          },
+                          "selectedAction": {
+                            "type": "object",
+                            "properties": {
+                              "action": {
+                                "type": "string"
+                              },
+                              "arg": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "action",
+                              "arg"
+                            ]
+                          },
+                          "senderName": {
+                            "type": "string",
+                            "description": "Person who wrote a human message, e.g. \"Sara from the concierge desk\""
+                          },
+                          "voice": {
+                            "type": "boolean"
+                          },
+                          "handoffId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
                         "additionalProperties": {
                           "nullable": true
                         }
@@ -5736,6 +6534,790 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/me/push-subscriptions": {
+      "post": {
+        "summary": "Save this browser's Web Push subscription (PushSubscription.toJSON()) for the signed-in user; the same endpoint moves to whoever signed in last. Technicians get a push for new, reassigned and reopened work orders; payload JSON { title, body, url, tag }",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  },
+                  "keys": {
+                    "type": "object",
+                    "properties": {
+                      "p256dh": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "auth": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "p256dh",
+                      "auth"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "expirationTime": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "userAgent": {
+                    "type": "string",
+                    "maxLength": 400
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "keys"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "endpoint",
+                    "createdAt"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PUSH_UNAVAILABLE: the server has no VAPID keys"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove this browser's subscription (on sign-out or when the user turns notifications off)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "endpoint"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Removed (or was not saved)"
+          }
+        }
+      }
+    },
+    "/v1/me/home": {
+      "get": {
+        "summary": "Signed-in resident's Home: needs-your-attention items (unanswered confirmation card, onboarding items to do), onboarding checklist, move-ins and upcoming visitors",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Home data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unit": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "buildingName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "buildingName"
+                      ],
+                      "description": "The unit signed in to, for \"A-1204, Tower A\""
+                    },
+                    "attention": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "card",
+                              "checklist",
+                              "start_onboarding"
+                            ],
+                            "description": "card: an unanswered confirmation in Ask AI; checklist: an onboarding item to do; start_onboarding: moving in without an onboarding case yet"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "key": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Checklist item key (kind checklist)"
+                          },
+                          "messageId": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "uuid",
+                            "description": "Chat message holding the card (kind card)"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "label",
+                          "key",
+                          "messageId"
+                        ]
+                      },
+                      "description": "Unanswered confirmation cards first, then onboarding items to do"
+                    },
+                    "onboarding": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "caseId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "todo",
+                                  "wait",
+                                  "done",
+                                  "blocked",
+                                  "na"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "label",
+                              "status"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "caseId",
+                        "reference",
+                        "status",
+                        "ready",
+                        "items"
+                      ]
+                    },
+                    "moveIns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "residentName": {
+                            "type": "string"
+                          },
+                          "slotLabel": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "scheduledAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          },
+                          "tasks": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "owner": {
+                                  "type": "string"
+                                },
+                                "isDone": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "owner",
+                                "isDone"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reference",
+                          "residentName",
+                          "slotLabel",
+                          "status",
+                          "scheduledAt",
+                          "tasks"
+                        ]
+                      },
+                      "description": "Move-ins booked for the resident or their unit, newest first"
+                    },
+                    "upcomingVisitors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "unitId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "unitCode": {
+                            "type": "string"
+                          },
+                          "names": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "visitDay": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "visitWindow": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "plate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "passCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "checkedInAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reference",
+                          "unitId",
+                          "unitCode",
+                          "names",
+                          "type",
+                          "visitDay",
+                          "visitWindow",
+                          "plate",
+                          "passCode",
+                          "status",
+                          "checkedInAt"
+                        ]
+                      },
+                      "description": "Registered visitors not yet checked in"
+                    }
+                  },
+                  "required": [
+                    "attention",
+                    "onboarding",
+                    "moveIns",
+                    "upcomingVisitors"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a resident"
+          }
+        }
+      }
+    },
+    "/v1/me/requests": {
+      "get": {
+        "summary": "Signed-in resident's cases and work orders (raised by them or on their unit), newest first, with technician and timeline",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "My requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "case",
+                          "work_order"
+                        ]
+                      },
+                      "reference": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "priority": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "isOpen": {
+                        "type": "boolean"
+                      },
+                      "unitCode": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "agent": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Agent that handled it, e.g. maintenance, onboarding, support"
+                      },
+                      "technicianName": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Assigned technician (the work order, or the case's linked work order)"
+                      },
+                      "visitWindow": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Technician visit window, when there is one"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "timeline": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "occurredAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "occurredAt"
+                          ]
+                        },
+                        "description": "Case and linked work order events, newest first"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "source",
+                      "reference",
+                      "type",
+                      "title",
+                      "status",
+                      "priority",
+                      "isOpen",
+                      "unitCode",
+                      "createdAt",
+                      "agent",
+                      "technicianName",
+                      "visitWindow",
+                      "updatedAt",
+                      "timeline"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a resident"
+          }
+        }
+      }
+    },
+    "/v1/me/requests/{id}": {
+      "get": {
+        "summary": "One of the signed-in resident's requests (case or work order id) with its full timeline",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "case",
+                        "work_order"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isOpen": {
+                      "type": "boolean"
+                    },
+                    "unitCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "agent": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Agent that handled it, e.g. maintenance, onboarding, support"
+                    },
+                    "technicianName": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Assigned technician (the work order, or the case's linked work order)"
+                    },
+                    "visitWindow": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Technician visit window, when there is one"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "timeline": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          },
+                          "occurredAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "text",
+                          "occurredAt"
+                        ]
+                      },
+                      "description": "Case and linked work order events, newest first"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "source",
+                    "reference",
+                    "type",
+                    "title",
+                    "status",
+                    "priority",
+                    "isOpen",
+                    "unitCode",
+                    "createdAt",
+                    "agent",
+                    "technicianName",
+                    "visitWindow",
+                    "updatedAt",
+                    "timeline"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not one of this resident's requests"
+          }
+        }
+      }
+    },
+    "/v1/me/visitors": {
+      "get": {
+        "summary": "Visitors registered for the signed-in resident's unit, newest first",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "My visitors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reference": {
+                        "type": "string"
+                      },
+                      "unitId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "unitCode": {
+                        "type": "string"
+                      },
+                      "names": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "visitDay": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "visitWindow": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "plate": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "passCode": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "checkedInAt": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "reference",
+                      "unitId",
+                      "unitCode",
+                      "names",
+                      "type",
+                      "visitDay",
+                      "visitWindow",
+                      "plate",
+                      "passCode",
+                      "status",
+                      "checkedInAt"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a resident"
+          }
+        }
+      }
+    },
+    "/v1/me/conversation": {
+      "get": {
+        "summary": "The signed-in resident's Ask AI conversation (created if none), for GET/POST /v1/conversations/{id}/messages",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversation id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "unitId": {
+                      "type": "string",
+                      "nullable": true,
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "unitId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a resident"
           }
         }
       }

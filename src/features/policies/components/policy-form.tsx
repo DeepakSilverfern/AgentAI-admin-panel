@@ -167,7 +167,7 @@ export function PolicyForm({
             <div className="grid gap-1.5">
               {questions.map((q, i) => (
                 <Checkbox
-                  key={q}
+                  key={`${i}-${q}`}
                   label={q}
                   required
                   aria-required="true"

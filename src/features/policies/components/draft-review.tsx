@@ -14,7 +14,7 @@ import { usePolicies, usePolicyDraft, usePublishDraft, type PolicyDraft } from '
 import { PUBLISHED_PARAM } from './policies-list';
 import { PolicyForm } from './policy-form';
 
-/** After this long without a draft, say so: the backend has no failed state for a draft, it stays "Ingesting". */
+/** After this long without a draft, say so. The backend marks a draft "Failed" when it gives up, but a retry after a network error can take a while. */
 export const SLOW_READING_MS = 180_000;
 
 const sourceOf = (d: PolicyDraft) => d.sourceName ?? d.documentName;
@@ -65,6 +65,24 @@ function Reading({ draft, onClose }: { draft: PolicyDraft; onClose: () => void }
   );
 }
 
+/** The policy agent gave up on the document (status "Failed"). Nothing was drafted; the admin uploads it again. */
+function ReadFailed({ draft, onRetry, onClose }: { draft: PolicyDraft; onRetry: () => void; onClose: () => void }) {
+  return (
+    <Card variant="panel" className="mb-4" title={`Couldn’t read ${sourceOf(draft)}`}>
+      <Card as="div" variant="card" inactive>
+        The policy agent couldn’t turn this document into a draft. Nothing was changed and residents see the current policies. Upload it again,
+        or paste the text instead of the file.
+      </Card>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        <Button variant="primary" onClick={onRetry}>
+          Upload again
+        </Button>
+        <Button onClick={onClose}>Back to policies</Button>
+      </div>
+    </Card>
+  );
+}
+
 /** Step 2 of an upload: a live trace while the agent reads, then the review form (mockup polForm, kind "review"). */
 export function DraftReview({ draftId }: { draftId: string }) {
   const router = useRouter();
@@ -86,6 +104,7 @@ export function DraftReview({ draftId }: { draftId: string }) {
 
   const d = draft.data;
   if (d.status === 'Ingesting') return <Reading draft={d} onClose={close} />;
+  if (d.status === 'Failed') return <ReadFailed draft={d} onRetry={() => router.push('/policies/upload')} onClose={close} />;
   // Wait for the list so the "Replace …" choice is there on first render (the form keeps its own state).
   if (!policies.data && !policies.isError) return <Skeleton className="mb-4 h-touch w-full" label="Loading draft" />;
 
