@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { AccordionItem } from '@/components/ui/accordion';
 import { ChipGroup } from '@/components/ui/chip';
 import { EmptyState } from '@/components/ui/empty-state';
-import { List, ListItem } from '@/components/ui/list';
+import { BulletList, List, ListItem } from '@/components/ui/list';
 import { Pill } from '@/components/ui/pill';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDay } from '@/lib/format';
@@ -40,31 +40,38 @@ export interface PolicyCardProps {
   policy: Policy;
   /** Opens the version history straight away (after publishing a version). */
   historyOpen?: boolean;
+  /** Starts expanded (the first policy, or one just published). */
+  defaultOpen?: boolean;
 }
 
-/** A published policy: version, source, parameters, resolved rules and approvals (mockup aPolicies card). */
-export function PolicyCard({ policy: p, historyOpen = false }: PolicyCardProps) {
+/**
+ * A published policy as an accordion row (mockup aPolicies .acc): title and version pill; expanded, its source,
+ * parameters, rules, approvals, Edit and Version history.
+ */
+export function PolicyCard({ policy: p, historyOpen = false, defaultOpen = false }: PolicyCardProps) {
   const router = useRouter();
+  const [expanded, setExpanded] = useState(defaultOpen || historyOpen);
   const [open, setOpen] = useState(historyOpen);
   // The publish redirect can land after the list has already refetched, so open on the change, not only on mount.
   useEffect(() => {
-    if (historyOpen) setOpen(true);
+    if (historyOpen) {
+      setOpen(true);
+      setExpanded(true);
+    }
   }, [historyOpen]);
   const updated = p.publishedAt ? ` · updated ${formatDay(p.publishedAt)}` : '';
 
   return (
-    <Card
-      variant="panel"
+    <AccordionItem
+      id={p.id}
       title={p.title}
-      aria-label={p.title}
-      actions={<Pill tone="success">Published {p.version}</Pill>}
-      subtitle={
-        <>
-          <div>{`${p.source}${updated}`}</div>
-          <div>{`${p.origin}${p.custom ? ' · added by admin' : ''}`}</div>
-        </>
-      }
+      open={expanded}
+      onToggle={() => setExpanded((e) => !e)}
+      trailing={<Pill tone="success">Published {p.version}</Pill>}
     >
+      <p className="mb-2.5 text-small text-muted">
+        {`${p.source}${updated}`} · {`${p.origin}${p.custom ? ' · added by admin' : ''}`}
+      </p>
       {p.parameters.length > 0 && (
         <ChipGroup className="mb-1.5">
           {p.parameters.map((x) => (
@@ -74,24 +81,13 @@ export function PolicyCard({ policy: p, historyOpen = false }: PolicyCardProps) 
           ))}
         </ChipGroup>
       )}
-      <List label={`Rules of ${p.title}`}>
-        {p.rules.map((rule, i) => (
-          <ListItem key={i} plain title={rule} />
-        ))}
-      </List>
+      <BulletList label={`Rules of ${p.title}`} items={p.rules} />
       {p.approvals.length > 0 && (
-        <List>
-          <ListItem
-            plain
-            title={
-              <>
-                <b>Approvals:</b> {p.approvals.map((a) => `${a.when} → ${a.approver}`).join('; ')}
-              </>
-            }
-          />
-        </List>
+        <p className="mt-2 text-small">
+          <b>Approvals:</b> {p.approvals.map((a) => `${a.when} → ${a.approver}`).join('; ')}
+        </p>
       )}
-      <div className="mt-2.5 flex gap-2">
+      <div className="mt-3 flex gap-2">
         <Button size="sm" aria-label={`Edit ${p.title}`} onClick={() => router.push(`/policies/${p.id}/edit`)}>
           Edit
         </Button>
@@ -100,6 +96,6 @@ export function PolicyCard({ policy: p, historyOpen = false }: PolicyCardProps) 
         </Button>
       </div>
       {open && <VersionHistory policy={p} />}
-    </Card>
+    </AccordionItem>
   );
 }

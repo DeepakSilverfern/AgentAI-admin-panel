@@ -9,7 +9,9 @@ import { useAudioPlayer } from '@/hooks/use-audio-player';
 import { RecorderError, useVoiceRecorder, type RecorderErrorCode } from '@/hooks/use-voice-recorder';
 import { ApiError } from '@/lib/api/api-error';
 import { destination, screenContext } from '../client-actions';
+import type { AgentTraceStep } from '@/components/ui/agent-trace';
 import { useTranscribe, useVoiceCommand, type VoiceAction } from '../hooks/use-voice';
+import { traceSteps } from '../trace-steps';
 
 /** Admin suggestions from the mockup (VSUG.admin). */
 export const ADMIN_SUGGESTIONS = [
@@ -73,6 +75,8 @@ export function VoiceController({ muted, onToggleMute, muteDisabled, suggestions
   const [state, setState] = useState<VoiceState>('idle');
   const [heard, setHeard] = useState<string | null>(null);
   const [reply, setReply] = useState<string | null>(null);
+  const [replyAgent, setReplyAgent] = useState<string | null>(null);
+  const [replySteps, setReplySteps] = useState<AgentTraceStep[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [confirmPrompt, setConfirmPrompt] = useState<string | null>(null);
   const language = useRef<'en' | 'ar'>('en');
@@ -103,6 +107,8 @@ export function VoiceController({ muted, onToggleMute, muteDisabled, suggestions
       setOpen(true);
       setHeard(text);
       setReply(null);
+      setReplyAgent(null);
+      setReplySteps([]);
       setError(null);
       setState('thinking');
       stopSpeech();
@@ -110,6 +116,9 @@ export function VoiceController({ muted, onToggleMute, muteDisabled, suggestions
         const ctx = screenContext(window.location.pathname, new URLSearchParams(window.location.search));
         const result = await sendCommand({ text, screenContext: ctx });
         setReply(result.reply);
+        // Shown like resident chat agent messages: "<short> agent" and "Completed N steps".
+        setReplyAgent(result.agent ? `${result.agent.short} agent` : null);
+        setReplySteps(traceSteps(result.trace ?? []));
         setConfirmPrompt(result.status === 'needs_confirmation' ? (result.confirmation?.prompt ?? result.reply) : null);
         if (result.error && result.error.message !== result.reply) setError(result.error.message);
         // The backend changed something: refresh what's on screen now rather than waiting for its socket event.
@@ -129,6 +138,8 @@ export function VoiceController({ muted, onToggleMute, muteDisabled, suggestions
     setOpen(true);
     setError(null);
     setReply(null);
+    setReplyAgent(null);
+    setReplySteps([]);
     setHeard(null);
     stopSpeech();
     setState('listening');
@@ -196,9 +207,12 @@ export function VoiceController({ muted, onToggleMute, muteDisabled, suggestions
       {open && (
         <VoiceAssistant
           portalLabel="Admin portal"
+          contextLabel="Approvals, agents, maintenance and policies"
           state={state}
           heard={heard}
           reply={reply}
+          replyAgent={replyAgent}
+          replySteps={replySteps}
           error={error}
           confirmPrompt={confirmPrompt}
           canSpeak={recorder.supported}

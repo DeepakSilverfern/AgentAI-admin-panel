@@ -6,6 +6,8 @@ describe('Pill', () => {
     ['info', 'bg-pill-info'],
     ['success', 'bg-pill-success'],
     ['danger', 'bg-pill-danger'],
+    ['warning', 'bg-pill-warning'],
+    ['agent', 'font-mono'],
     ['agent', 'bg-pill-agent'],
     ['sample', 'border-dashed'],
   ] as const)('tone %s uses %s', (tone, cls) => {

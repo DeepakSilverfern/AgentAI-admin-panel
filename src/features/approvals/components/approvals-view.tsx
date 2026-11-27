@@ -51,15 +51,20 @@ export function ApprovalsView() {
   else if (!approvals.data) body = <Skeleton className="h-40 w-full" label="Loading approvals" />;
   else if (!approvals.data.length) body = <EmptyState>Nothing waiting. Agents will add approvals here when a person needs to decide.</EmptyState>;
   else
-    body = approvals.data.map((a) => (
-      <ApprovalCard
-        key={a.id}
-        approval={a}
-        highlighted={a.id === focusId}
-        busy={decide.isPending && decide.variables?.id === a.id}
-        onDecide={(approval, decision) => setConfirming({ approval, decision })}
-      />
-    ));
+    body = (
+      // Mockup .appr: two equal-height columns, one on narrow screens.
+      <div className="grid grid-cols-2 items-stretch gap-4 bar:grid-cols-1">
+        {approvals.data.map((a) => (
+          <ApprovalCard
+            key={a.id}
+            approval={a}
+            highlighted={a.id === focusId}
+            busy={decide.isPending && decide.variables?.id === a.id}
+            onDecide={(approval, decision) => setConfirming({ approval, decision })}
+          />
+        ))}
+      </div>
+    );
 
   const c = confirming;
   return (

@@ -12,11 +12,11 @@ export function Chip({ solid, className, type = 'button', ...rest }: ChipProps) 
     <button
       type={type}
       className={cn(
-        'rounded-sheet border px-2.5 py-1 text-left text-small font-semibold transition-colors',
+        'rounded-full border px-[13px] py-1.5 text-start text-small font-semibold leading-[1.35] transition-colors',
         'disabled:pointer-events-none disabled:opacity-45',
         solid
-          ? 'paint-primary border-transparent text-primary-action-ink shadow-primary'
-          : 'border-chip-border bg-chip text-chip-ink hover:bg-chip-hover',
+          ? 'paint-primary border-transparent text-primary-action-ink shadow-primary hover:bg-primary-hover'
+          : 'border-chip-border bg-chip text-chip-ink hover:border-primary-line hover:bg-chip-hover',
         className,
       )}
       {...rest}
@@ -25,5 +25,5 @@ export function Chip({ solid, className, type = 'button', ...rest }: ChipProps) 
 }
 
 export function ChipGroup({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('flex flex-wrap gap-1.5', className)}>{children}</div>;
+  return <div className={cn('flex flex-wrap gap-[7px]', className)}>{children}</div>;
 }

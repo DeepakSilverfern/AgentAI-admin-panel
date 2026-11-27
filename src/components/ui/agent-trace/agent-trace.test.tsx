@@ -53,4 +53,19 @@ describe('AgentTrace', () => {
     render(<AgentTrace steps={[]} live />);
     expect(screen.getByRole('status')).toHaveTextContent('Understand…');
   });
+
+  it('steps variant: Completed N steps pill opens the list, with per-step source and failures in danger', async () => {
+    render(
+      <AgentTrace
+        variant="steps"
+        live={false}
+        steps={[steps[0]!, { stage: 'check', text: 'Search policies', source: 'Handbook §7.1' }, { stage: 'execute', text: 'Failed', error: true }]}
+      />,
+    );
+    expect(screen.queryByTestId('trace-track')).toBeNull();
+    await userEvent.click(screen.getByText('Completed 3 steps'));
+    expect(screen.getByText('Source: Handbook §7.1')).toBeVisible();
+    expect(screen.getByText('Execute')).toHaveClass('text-danger');
+    expect(screen.getByText('Understand')).toHaveClass('text-ink');
+  });
 });

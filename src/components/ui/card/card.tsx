@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
-  /** card: 14px radius / 14px padding. panel: 16px radius / 16px padding (dashboard sections). */
+  /** Both 16px radius, 16 x 18 padding. panel: title in a header strip with a hairline (dashboard sections). card: inline title. */
   variant?: 'card' | 'panel';
   title?: ReactNode;
   /** Muted lines under the title, e.g. a policy's source and update date. */
@@ -34,24 +34,37 @@ export function Card({
   ...rest
 }: CardProps) {
   const isPanel = variant === 'panel';
+  const hasHeader = Boolean(title || actions);
+  const sub = subtitle && <div className="mt-0.5 text-small text-muted">{subtitle}</div>;
   return (
     <Tag
       className={cn(
-        'border text-ink',
-        inactive ? 'border-dashed border-line bg-sunk' : 'paint-card border-card-border shadow-card',
-        highlight === 'agent' && 'border-agent',
-        isPanel ? 'rounded-panel p-4' : 'rounded-card p-3.5',
+        'border px-4.5 py-4 text-ink',
+        inactive
+          ? 'border-dashed border-line bg-sunk'
+          : cn('paint-card shadow-card', highlight === 'agent' ? 'border-agent' : 'border-card-border'),
+        isPanel ? 'rounded-panel' : 'rounded-card',
         className,
       )}
       {...rest}
     >
-      {(title || actions) && (
-        <div className={cn('flex items-center justify-between gap-2', isPanel ? 'mb-2.5' : 'mb-1.5')}>
-          {title && <h4 className={cn('flex items-center gap-2', isPanel ? 'text-panel' : 'text-card')}>{title}</h4>}
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {hasHeader && (
+        // panel (mockup .panel h4 / .card-h): title row as a header strip with a hairline under it.
+        // card (mockup .card h4): title row inline, status pill on the right.
+        <div
+          className={cn(
+            'flex justify-between gap-2.5',
+            isPanel ? '-mx-4.5 -mt-4 mb-3 items-center border-b border-line-2 px-4.5 pb-3 pt-3.5' : 'mb-2 items-start',
+          )}
+        >
+          <div className="min-w-0">
+            {title && <h4 className="flex items-center gap-2 text-card">{title}</h4>}
+            {sub}
+          </div>
+          {actions && <div className="flex flex-none items-center gap-2">{actions}</div>}
         </div>
       )}
-      {subtitle && <div className="-mt-1.5 mb-2 text-small text-muted">{subtitle}</div>}
+      {!hasHeader && subtitle && <div className="mb-2">{sub}</div>}
       {children}
     </Tag>
   );

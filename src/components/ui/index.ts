@@ -1,3 +1,4 @@
+export * from './accordion';
 export * from './agent-trace';
 export * from './banner';
 export * from './button';

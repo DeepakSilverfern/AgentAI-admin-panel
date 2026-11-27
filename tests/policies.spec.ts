@@ -59,6 +59,9 @@ test('editing a policy publishes the next version with the change note', async (
   const card = page.getByRole('region', { name: 'Parking rules', exact: true });
   const before = (await card.getByText(/^Published v/).textContent())!.replace('Published ', '');
 
+  // Policies are an accordion: only the first starts open.
+  const toggle = card.getByRole('button', { name: /^Parking rules/ });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
   await card.getByRole('button', { name: 'Edit Parking rules' }).click();
   const form = page.getByRole('form', { name: 'Edit policy' });
   await expect(page.getByRole('heading', { name: `Edit Parking rules ${before}` })).toBeVisible();

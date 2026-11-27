@@ -12,11 +12,11 @@ export interface KeyValueListProps {
 export function KeyValueList({ items, label, className }: KeyValueListProps) {
   if (!items.length) return null;
   return (
-    <dl aria-label={label} className={cn('grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1 text-meta', className)}>
+    <dl aria-label={label} className={cn('grid grid-cols-[auto_1fr] items-baseline gap-x-4.5 gap-y-2 text-ui', className)}>
       {items.map(([key, value], i) => (
         <div key={`${key}-${i}`} className="contents">
-          <dt className="text-muted">{key}</dt>
-          <dd className="m-0 font-semibold">{value}</dd>
+          <dt className="font-mono text-[11px] font-medium uppercase leading-[1.4] tracking-[0.06em] text-muted">{key}</dt>
+          <dd className="m-0 font-strong">{value}</dd>
         </div>
       ))}
     </dl>

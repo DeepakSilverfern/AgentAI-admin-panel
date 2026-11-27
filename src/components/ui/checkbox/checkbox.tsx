@@ -19,8 +19,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     <label
       htmlFor={inputId}
       className={cn(
-        'flex cursor-pointer items-start gap-2 text-meta font-medium text-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-45',
-        boxed && 'rounded-control border border-line px-2.5 py-2',
+        'flex cursor-pointer items-start gap-2.5 text-meta font-medium text-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-45',
+        boxed && 'rounded-control border border-line bg-surface px-3 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary-soft',
         className,
       )}
     >

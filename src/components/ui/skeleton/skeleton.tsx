@@ -14,7 +14,7 @@ export function Skeleton({ className, label }: SkeletonProps) {
       role={label ? 'status' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cn('animate-seg-pulse motion-safe-only rounded-btn-sm bg-line', className)}
+      className={cn('animate-seg-pulse motion-safe-only rounded-btn-sm bg-line-2', className)}
     />
   );
 }

@@ -16,7 +16,7 @@ export interface ApprovalCardProps {
   now?: Date;
 }
 
-const TONE: Record<string, PillTone> = { Approved: 'success', Rejected: 'danger', Pending: 'agent' };
+const TONE: Record<string, PillTone> = { Approved: 'success', Rejected: 'danger', Pending: 'warning' };
 
 /** "APR-2423 · Pet policy exception · A-1204 · Aisha Rahman (Tenant) · just now" */
 export function approvalMeta(a: Approval, now?: Date): string {
@@ -47,15 +47,19 @@ export function ApprovalCard({ approval: a, highlighted, busy, onDecide, now }: 
       id={a.id}
       aria-labelledby={`${a.id}-title`}
       highlight={highlighted ? 'agent' : undefined}
-      className="mb-3 scroll-mt-20"
+      className="flex scroll-mt-20 flex-col"
       title={<span id={`${a.id}-title`}>{a.title}</span>}
       subtitle={approvalMeta(a, now)}
       actions={<Pill tone={TONE[a.status] ?? 'neutral'}>{a.status}</Pill>}
     >
-      <KeyValueList items={a.details.map((d) => [d[0] ?? '', d[1] ?? ''] as const)} label={`Details for ${a.reference}`} className="mt-2.5" />
-      {source && <p className="mt-2 text-small text-muted">{source}</p>}
+      <KeyValueList
+        items={a.details.map((d) => [d[0] ?? '', d[1] ?? ''] as const)}
+        label={`Details for ${a.reference}`}
+        className="mt-1 rounded-inner border border-line-2 bg-sunk px-3.5 py-3"
+      />
+      {source && <p className="mt-3.5 text-small text-muted">{source}</p>}
       {pending ? (
-        <div className="mt-2.5 flex flex-wrap gap-2">
+        <div className="mt-auto flex flex-wrap gap-2 pt-3">
           <Button variant="success" disabled={busy} onClick={() => onDecide(a, 'approve')} aria-label={`Approve ${a.title}`}>
             Approve
           </Button>

@@ -18,7 +18,7 @@ export function AtRiskPanel({ atRisk }: { atRisk: DashboardWorkOrder[] | undefin
     body = (
       <List label="Work orders at risk">
         {atRisk.map((w) => (
-          <ListItem key={w.id} title={w.title} meta={meta(w)} trailing={w.slaText && <Pill tone={w.isOverdue ? 'danger' : 'agent'}>{w.slaText}</Pill>} />
+          <ListItem key={w.id} title={w.title} meta={meta(w)} trailing={w.slaText && <Pill tone={w.isOverdue ? 'danger' : 'warning'}>{w.slaText}</Pill>} />
         ))}
       </List>
     );

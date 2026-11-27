@@ -5,8 +5,8 @@ test.skip(!password, 'Set E2E_PASSWORD to the backend SEED_PASSWORD');
 
 /** Opens the assistant and types a command (speaking needs a real microphone; the same command path runs). */
 async function ask(page: Page, text: string) {
-  const panel = page.getByRole('dialog', { name: 'Voice assistant' });
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Open voice assistant' }).click();
+  const panel = page.getByRole('dialog', { name: 'Ask AI' });
+  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Ask AI: type or speak' }).click();
   // Opening may start listening when the browser has a microphone; typing works either way.
   const stop = panel.getByRole('button', { name: 'Stop' });
   if (await stop.isVisible()) await stop.click();

@@ -25,14 +25,14 @@ export function RadioGroup({ legend, value, onChange, options, boxed, className 
   const name = useId();
   return (
     <fieldset className={cn('m-0 min-w-0 border-0 p-0', className)}>
-      <legend className="mb-1.5 p-0 text-label font-semibold text-ink">{legend}</legend>
+      <legend className="mb-1.5 p-0 text-ui font-strong text-ink">{legend}</legend>
       <div className="flex flex-col gap-1.5">
         {options.map((o) => (
           <label
             key={o.value}
             className={cn(
-              'flex cursor-pointer items-start gap-2 text-meta font-medium text-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-45',
-              boxed && 'rounded-control border border-line px-2.5 py-2 has-[:checked]:border-primary',
+              'flex cursor-pointer items-start gap-2.5 text-meta font-medium text-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-45',
+              boxed && 'rounded-control border border-line bg-surface px-3 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary-soft',
             )}
           >
             <input

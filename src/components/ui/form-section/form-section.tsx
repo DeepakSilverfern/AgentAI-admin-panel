@@ -5,7 +5,7 @@ export interface FormSectionProps {
   title: ReactNode;
   /** Muted line under the title, e.g. how to write the field. */
   hint?: ReactNode;
-  /** agent: something an agent flagged for a person to resolve (soft agent-coloured box). */
+  /** agent: something an agent flagged for a person to resolve (amber box, mockup .qbox: waiting on a person). */
   tone?: 'agent';
   children: ReactNode;
   className?: string;
@@ -17,13 +17,13 @@ export function FormSection({ title, hint, tone, children, className }: FormSect
   return (
     <section
       aria-labelledby={id}
-      className={cn('mt-4', tone === 'agent' && 'rounded-card bg-agent-soft px-3.5 py-3', className)}
+      className={cn('mt-4.5', tone === 'agent' && 'rounded-inner bg-warning-soft px-3.5 py-3', className)}
     >
-      <h5 id={id} className={cn('text-label font-semibold', tone === 'agent' ? 'text-agent-ink' : 'text-ink')}>
+      <h5 id={id} className={cn('text-ui font-strong', tone === 'agent' ? 'text-warning-ink' : 'text-ink')}>
         {title}
       </h5>
-      {hint && <p className="mb-1.5 mt-0.5 text-caption text-muted">{hint}</p>}
-      <div className={cn(!hint && 'mt-1.5')}>{children}</div>
+      {hint && <p className="mb-2 mt-0.5 text-caption text-muted">{hint}</p>}
+      <div className={cn(!hint && 'mt-2')}>{children}</div>
     </section>
   );
 }

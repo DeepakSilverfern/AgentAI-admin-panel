@@ -46,7 +46,7 @@ export function AgentCard({ agent, highlighted, busy, selected, canToggle = true
       highlight={highlighted ? 'agent' : undefined}
       title={agent.name}
       actions={<Pill tone={agent.active ? 'success' : 'danger'}>{agent.active ? 'Active' : 'Paused'}</Pill>}
-      className="flex scroll-mt-7 flex-col gap-2"
+      className="flex scroll-mt-7 flex-col gap-2.5"
     >
       <div className="text-small text-muted">
         {agentStats(agent)} {agent.sampleBaseline > 0 && <Pill tone="sample">Sample</Pill>}

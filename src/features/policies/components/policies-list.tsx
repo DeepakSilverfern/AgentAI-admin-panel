@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { CardGrid } from '@/components/ui/card';
+import { Accordion } from '@/components/ui/accordion';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Toast } from '@/components/ui/toast';
@@ -12,7 +12,7 @@ import { PolicyCard } from './policy-card';
 /** Query parameter set after a publish: that policy's history opens and a toast confirms the new version. */
 export const PUBLISHED_PARAM = 'published';
 
-/** Every published policy as a card, two up. */
+/** Every published policy as an accordion in one card; the first starts open. */
 export function PoliciesList() {
   const policies = usePolicies();
   const params = useSearchParams();
@@ -36,11 +36,11 @@ export function PoliciesList() {
   return (
     <>
       {policies.data.length ? (
-        <CardGrid>
-          {policies.data.map((p) => (
-            <PolicyCard key={p.id} policy={p} historyOpen={p.id === published} />
+        <Accordion>
+          {policies.data.map((p, i) => (
+            <PolicyCard key={p.id} policy={p} historyOpen={p.id === published} defaultOpen={i === 0} />
           ))}
-        </CardGrid>
+        </Accordion>
       ) : (
         <EmptyState>No published policies yet. Upload a policy document or add one manually.</EmptyState>
       )}

@@ -79,6 +79,7 @@ describe('DashboardView', () => {
     const kpi = async (label: string) => (await screen.findByText(label, { exact: false })).parentElement!;
     expect(await kpi('Open requests')).toHaveTextContent('7');
     expect(await kpi('Urgent issues')).toHaveTextContent('1');
+    expect(screen.getByText('Urgent issues').previousElementSibling).toHaveClass('text-danger');
     expect(await kpi('Approvals waiting for you')).toHaveTextContent('1');
     expect(await kpi('Work orders at SLA risk')).toHaveTextContent('2');
     for (const live of ['Open requests', 'Urgent issues', 'Approvals waiting for you', 'Work orders at SLA risk'])
@@ -130,6 +131,7 @@ describe('DashboardView', () => {
     expect(await screen.findByText('Nothing waiting.')).toBeInTheDocument();
     expect(await screen.findByText('No SLA risks.')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+    expect((await screen.findByText('Urgent issues')).previousElementSibling).not.toHaveClass('text-danger');
   });
 });
 

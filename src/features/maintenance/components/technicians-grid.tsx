@@ -12,7 +12,7 @@ export function technicianMeta(t: Technician): string {
 export function TechniciansGrid({ technicians }: { technicians: Technician[] }) {
   if (!technicians.length) return <EmptyState>No technicians at this property.</EmptyState>;
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
       {technicians.map((t) => (
         <Card key={t.staffId} title={t.name} actions={<Pill tone={t.isOverloaded ? 'danger' : 'success'}>{t.openJobs} open</Pill>}>
           <p className="text-small text-muted">{technicianMeta(t)}</p>

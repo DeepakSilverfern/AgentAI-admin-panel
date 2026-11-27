@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
-import type { NavItem } from '@/components/layout/sidebar-nav';
+import type { NavIconName, NavItem } from '@/components/layout/sidebar-nav';
 import { useDashboard } from '@/features/dashboard';
 import { ADMIN_SUGGESTIONS, VoiceController } from '@/features/voice';
 import { useLiveEvents } from '@/hooks/use-live-events';
@@ -13,15 +13,15 @@ import { useTheme } from '@/hooks/use-theme';
 import { Toast } from '@/components/ui/toast';
 import { adminProperties, canSee, pathAfterSwitch, type Me, type Screen } from '@/lib/auth';
 
-const NAV: Array<{ screen: Screen; href: string; label: string }> = [
-  { screen: 'dashboard', href: '/', label: 'Dashboard' },
-  { screen: 'agents', href: '/agents', label: 'AI Agent Centre' },
-  { screen: 'approvals', href: '/approvals', label: 'Approvals' },
-  { screen: 'maintenance', href: '/maintenance', label: 'Maintenance' },
-  { screen: 'policies', href: '/policies', label: 'Community policies' },
-  { screen: 'properties', href: '/properties', label: 'Properties & Units' },
-  { screen: 'residents', href: '/residents', label: 'Residents' },
-  { screen: 'audit', href: '/audit', label: 'Audit log' },
+const NAV: Array<{ screen: Screen; href: string; label: string; icon: NavIconName }> = [
+  { screen: 'dashboard', href: '/', label: 'Dashboard', icon: 'dashboard' },
+  { screen: 'agents', href: '/agents', label: 'AI Agent Centre', icon: 'agents' },
+  { screen: 'approvals', href: '/approvals', label: 'Approvals', icon: 'approvals' },
+  { screen: 'maintenance', href: '/maintenance', label: 'Maintenance', icon: 'maintenance' },
+  { screen: 'policies', href: '/policies', label: 'Community policies', icon: 'policies' },
+  { screen: 'properties', href: '/properties', label: 'Properties & Units', icon: 'properties' },
+  { screen: 'residents', href: '/residents', label: 'Residents', icon: 'residents' },
+  { screen: 'audit', href: '/audit', label: 'Audit log', icon: 'audit' },
 ];
 
 /** Maintenance supervisors only see Maintenance, so only suggest what they can do there. */
@@ -53,8 +53,8 @@ export function DashboardShell({ me, socketUrl, children }: DashboardShellProps)
 
   const items: NavItem[] = NAV.filter((n) => canSee(me.roles, n.screen)).map((n) =>
     n.screen === 'approvals'
-      ? { href: n.href, label: n.label, count: dashboard.data?.counts.approvalsWaiting, countLabel: 'approvals waiting for you' }
-      : { href: n.href, label: n.label },
+      ? { href: n.href, label: n.label, icon: n.icon, count: dashboard.data?.counts.approvalsWaiting, countLabel: 'approvals waiting for you' }
+      : { href: n.href, label: n.label, icon: n.icon },
   );
 
   async function switchProperty(propertyId: string) {

@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { FeedItem, List, ListItem } from './list';
+import { BulletList, FeedItem, List, ListItem } from './list';
 
 describe('List', () => {
   it('renders rows with title, meta and trailing slot', () => {
@@ -59,4 +59,10 @@ describe('List', () => {
     );
     expect(screen.getByRole('button', { name: 'Show reasoning' })).toBeInTheDocument();
   });
+});
+
+it('BulletList renders each sentence as a list item', () => {
+  render(<BulletList label="Rules" items={['Up to 2 pets per apartment.', 'Dogs stay on a leash.']} />);
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  expect(screen.getByRole('list', { name: 'Rules' })).toHaveTextContent('Dogs stay on a leash.');
 });

@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { CardGrid } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Toast } from '@/components/ui/toast';
@@ -42,7 +41,7 @@ export function AgentsView({ canPause }: { canPause: boolean }) {
   else if (!centre.data) cards = <Skeleton className="h-40 w-full" label="Loading agents" />;
   else
     cards = (
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
         {centre.data.agents.map((a) => (
           <AgentCard
             key={a.id}
@@ -61,10 +60,10 @@ export function AgentsView({ canPause }: { canPause: boolean }) {
   return (
     <>
       {cards}
-      <CardGrid className="mt-4">
+      <div className="mt-4 grid gap-4">
         <ActionsPanel actions={actions.data} failed={actions.isError} filter={filter} onShowAll={() => setFilter(null)} />
         <ExceptionsPanel exceptions={centre.data?.exceptions} failed={centre.isError} />
-      </CardGrid>
+      </div>
       <Toast message={toast} onDismiss={dismissToast} />
     </>
   );

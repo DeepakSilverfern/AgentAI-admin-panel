@@ -21,7 +21,9 @@ export function PlayButton({ playing, onToggle, disabled, className }: PlayButto
       className={cn(
         'inline-grid h-play w-play shrink-0 place-items-center rounded-full border transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-45',
-        playing ? 'paint-primary border-transparent text-primary-action-ink' : 'border-btn-border bg-btn text-ink hover:border-btn-hover',
+        playing
+          ? 'border-primary bg-primary text-white animate-ring motion-reduce:animate-none [--ring-from:color-mix(in_srgb,var(--primary)_45%,transparent)] [--ring-to:transparent]'
+          : 'border-line bg-surface text-muted hover:border-primary hover:text-primary',
         className,
       )}
     >

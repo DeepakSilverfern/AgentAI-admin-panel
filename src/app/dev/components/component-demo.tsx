@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { AccountMenu } from '@/components/layout/account-menu';
 import { Brand } from '@/components/layout/brand-mark';
 import { PageHeader } from '@/components/layout/page-header';
 import { PropertySwitcher } from '@/components/layout/property-switcher';
@@ -11,9 +12,12 @@ import { MoveInCard } from '@/components/shared/move-in-card';
 import { OccupancyPill } from '@/components/shared/occupancy-pill';
 import { RequestsTable } from '@/components/shared/requests-table';
 import {
+  Accordion,
+  AccordionItem,
   AgentPill,
   AgentTrace,
   Banner,
+  BulletList,
   Button,
   Card,
   CardGrid,
@@ -44,6 +48,7 @@ import {
   Toast,
   type DataTableColumn,
 } from '@/components/ui';
+import { AiOrb } from '@/components/voice/ai-orb';
 import { MicButton } from '@/components/voice/mic-button';
 import { MuteToggle } from '@/components/voice/mute-toggle';
 import { PlayButton } from '@/components/voice/play-button';
@@ -121,19 +126,21 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
           />
           <ThemeToggle theme={scope} onToggle={() => {}} />
           <MuteToggle muted={muted} onToggle={() => setMuted((m) => !m)} />
+          <AccountMenu name="Property Admin" detail="Marina Crest Residences" portalLabel="Admin portal" onSignOut={() => {}} />
         </div>
       </Section>
 
       <Section title="Sidebar navigation">
-        <div className="max-w-nav">
+        <div className="h-[560px] max-w-nav overflow-hidden rounded-card">
           <SidebarNav
             heading="Marina Crest Residences"
             currentHref="/"
+            user={{ name: 'Property Admin', detail: 'Marina Crest Residences', onSignOut: () => {} }}
             items={[
-              { href: '/', label: 'Dashboard' },
-              { href: '/agents', label: 'AI Agent Centre' },
-              { href: '/approvals', label: 'Approvals', count: 3 },
-              { href: '/maintenance', label: 'Maintenance' },
+              { href: '/', label: 'Dashboard', icon: 'dashboard' },
+              { href: '/agents', label: 'AI Agent Centre', icon: 'agents' },
+              { href: '/approvals', label: 'Approvals', icon: 'approvals', count: 3 },
+              { href: '/maintenance', label: 'Maintenance', icon: 'maintenance' },
             ]}
           />
         </div>
@@ -153,6 +160,7 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
           <Button variant="primary">Publish policy</Button>
           <Button variant="success">Approve</Button>
           <Button variant="danger">Reject</Button>
+          <Button variant="ghost">Ghost</Button>
           <Button disabled>Disabled</Button>
           <Button size="sm">View actions</Button>
           <Button size="sm" variant="primary">
@@ -167,7 +175,8 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
           <Pill tone="info">Read by AI</Pill>
           <Pill tone="success">Active</Pill>
           <Pill tone="danger">Overdue by 2 h</Pill>
-          <Pill tone="agent">Due in 3 h</Pill>
+          <Pill tone="warning">Due in 3 h</Pill>
+          <Pill tone="agent">Visitor &amp; access</Pill>
           <AgentPill agent="Policy" suffix />
           <Pill tone="sample">Sample</Pill>
           <LiveCountBadge count={3} label="waiting" />
@@ -203,6 +212,17 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
             <p className="text-small text-muted">Based on open work orders, SLA deadlines, technician workload and repeat visits.</p>
           </Card>
         </div>
+      </Section>
+
+      <Section title="Accordion and bullets">
+        <Accordion>
+          <AccordionItem title="Pet policy" trailing={<Pill tone="success">Published v3.2</Pill>} open onToggle={() => {}}>
+            <BulletList label="Rules of Pet policy" items={['Up to 2 pets per apartment.', 'Dogs stay on a leash in common areas.']} />
+          </AccordionItem>
+          <AccordionItem title="Parking rules" trailing={<Pill tone="success">Published v1.8</Pill>} open={false} onToggle={() => {}}>
+            <p>Collapsed</p>
+          </AccordionItem>
+        </Accordion>
       </Section>
 
       <Section title="Lists and panel grid">
@@ -374,15 +394,24 @@ function Showcase({ scope }: { scope: 'light' | 'dark' }) {
 
       <Section title="Voice">
         <div className="mb-3 flex flex-wrap items-center gap-3">
+          <AiOrb />
+          <AiOrb state="listening" />
           <MicButton floating={false} listening={listening} onClick={() => setListening((l) => !l)} />
           <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
         </div>
         <VoiceAssistant
           floating={false}
           portalLabel="Admin portal"
+          contextLabel="Approvals, agents, maintenance and policies"
           state={voiceState}
           heard="Approve the pet exception"
           reply="Approve APR-2423, golden retriever above weight limit for A-1204? Say yes or no."
+          replyAgent="Policy agent"
+          replySteps={[
+            { stage: 'understand', text: 'Approve an exception' },
+            { stage: 'check', text: 'Find approval', source: 'Community Handbook v3.2, §7.1' },
+            { stage: 'decide', text: 'Needs your spoken yes' },
+          ]}
           confirmPrompt="Approve APR-2423?"
           canSpeak
           suggestions={['What’s waiting for me?', 'Approve the pet exception', 'Pause the visitor agent']}

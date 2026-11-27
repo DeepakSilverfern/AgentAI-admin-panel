@@ -6,7 +6,7 @@ describe('MicButton', () => {
   it('opens the assistant, and shows the recording state while listening', async () => {
     const onClick = vi.fn();
     const { rerender } = render(<MicButton listening={false} onClick={onClick} />);
-    const open = screen.getByRole('button', { name: 'Open voice assistant' });
+    const open = screen.getByRole('button', { name: 'Ask AI: type or speak' });
     expect(open.className).not.toContain('animate-ring');
     await userEvent.click(open);
     expect(onClick).toHaveBeenCalledTimes(1);

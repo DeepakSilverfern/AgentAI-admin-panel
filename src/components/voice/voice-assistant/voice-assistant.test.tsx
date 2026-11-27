@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { VoiceAssistant, type VoiceAssistantProps } from './voice-assistant';
 
@@ -20,10 +20,10 @@ const base: VoiceAssistantProps = {
 describe('VoiceAssistant', () => {
   it('starts with a hint, suggestions and the mute row', () => {
     render(<VoiceAssistant {...base} />);
-    expect(screen.getByRole('dialog', { name: 'Voice assistant' })).toHaveTextContent('Admin portal');
-    expect(screen.getByText(/Tap the microphone and speak, or type below/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Ask AI' })).toHaveTextContent('Admin portal');
+    expect(screen.getByText(/Speak or type\. Anything you can click in this portal/)).toBeInTheDocument();
     expect(screen.getByText('Replies are read aloud')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mute' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Mute voice replies' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('sends typed commands and suggestions', async () => {
@@ -70,5 +70,37 @@ describe('VoiceAssistant', () => {
     expect(screen.queryByRole('button', { name: 'Speak' })).toBeNull();
     expect(screen.getByText(/Typed commands work everywhere/)).toBeInTheDocument();
     expect(screen.getByText('Voice replies are muted')).toBeInTheDocument();
+  });
+
+  it('shows the agent header and a Completed N steps pill that lists each step, failures in danger', async () => {
+    render(
+      <VoiceAssistant
+        {...base}
+        heard="Approve the pet exception"
+        reply="That approval was already decided."
+        replyAgent="Policy agent"
+        replySteps={[
+          { stage: 'understand', text: 'Approve an exception' },
+          { stage: 'check', text: 'Search policies', source: 'Community Handbook v3.2, §7.1' },
+          { stage: 'execute', text: 'Decide approval failed (CONFLICT)', error: true },
+        ]}
+      />,
+    );
+    expect(screen.getByText('Policy agent')).toHaveClass('font-mono');
+    expect(screen.queryByText('Ask AI', { selector: 'b' })).toBeNull();
+    const pill = screen.getByText('Completed 3 steps');
+    expect(screen.getByRole('list')).not.toBeVisible();
+    await userEvent.click(pill);
+    const items = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('UnderstandApprove an exception');
+    expect(items[1]).toHaveTextContent('Source: Community Handbook v3.2, §7.1');
+    expect(items[2]).toHaveAttribute('data-status', 'error');
+    expect(within(items[2]!).getByText('Execute')).toHaveClass('text-danger');
+  });
+
+  it('without an agent or steps, keeps the plain Ask AI header and no pill', () => {
+    render(<VoiceAssistant {...base} reply="I didn’t catch a command for the Admin portal." replyAgent={null} replySteps={[]} />);
+    expect(screen.getByText('Ask AI', { selector: 'b' })).toBeInTheDocument();
+    expect(screen.queryByText(/Completed \d+ step/)).toBeNull();
   });
 });

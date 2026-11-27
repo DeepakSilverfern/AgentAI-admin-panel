@@ -46,12 +46,12 @@ export function Dialog({ open, onClose, title, description, children, footer, ro
         if (e.target === e.currentTarget) onClose();
       }}
       className={cn(
-        'm-auto w-[min(420px,calc(100%-32px))] rounded-panel border border-float-border bg-float p-5.5 text-ink shadow-float',
-        'backdrop:bg-scrim',
+        'm-auto w-[min(420px,calc(100%-32px))] rounded-sheet border border-float-border bg-float px-6.5 pb-6 pt-5.5 text-ink shadow-float',
+        'backdrop:bg-scrim backdrop:backdrop-blur-[3px]',
         className,
       )}
     >
-      <h3 id={titleId} className="text-dialog">
+      <h3 id={titleId} className="text-dialog font-extrabold">
         {title}
       </h3>
       {description && (

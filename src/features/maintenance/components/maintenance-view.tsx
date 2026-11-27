@@ -59,7 +59,7 @@ export function MaintenanceView() {
         <WorkOrdersTable workOrders={workOrders.data} />
       )}
 
-      <h2 className="mb-2.5 mt-5 text-section font-heading">Technicians</h2>
+      <h2 className="mb-3 mt-6 text-section font-heading">Technicians</h2>
       {technicians.isError ? (
         <EmptyState>Couldn’t load technicians.</EmptyState>
       ) : !technicians.data ? (

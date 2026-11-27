@@ -50,12 +50,12 @@ export function FileUpload({ label, accept, multiple, disabled, onFiles, status,
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn(
-        'rounded-inner border-[1.5px] border-dashed bg-sunk p-3.5',
-        dragging ? 'border-primary' : 'border-line',
+        'rounded-inner border-[1.5px] border-dashed bg-[color-mix(in_srgb,var(--primary-soft)_45%,transparent)] p-4',
+        dragging ? 'border-primary' : 'border-primary-line',
         disabled && 'opacity-45',
       )}
     >
-      <label htmlFor={id} className="mb-1 block text-caption font-semibold text-muted">
+      <label htmlFor={id} className="mb-1.5 block font-mono text-[11px] font-medium uppercase leading-[1.3] tracking-[0.06em] text-muted">
         {label}
       </label>
       <input
@@ -69,7 +69,7 @@ export function FileUpload({ label, accept, multiple, disabled, onFiles, status,
           if (files.length) onFiles(files);
           e.target.value = '';
         }}
-        className="w-full rounded-control border border-input-border bg-input px-2.5 py-2 text-ui text-ink file:me-2.5 file:rounded-btn-sm file:border file:border-btn-border file:bg-btn file:px-2.5 file:py-1 file:text-small file:font-semibold file:text-ink"
+        className="w-full rounded-control border border-input-border bg-input px-2.5 py-2 text-ui text-ink file:me-2.5 file:rounded-btn-sm file:border file:border-solid file:border-btn-border file:bg-btn file:px-2.5 file:py-1 file:text-small file:font-semibold file:text-ink"
       />
       {status && (
         <p className="mt-1.5 text-small text-muted" aria-live="polite">

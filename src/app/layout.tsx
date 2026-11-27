@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import { Inter, Noto_Kufi_Arabic, Noto_Sans_Arabic, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Noto_Kufi_Arabic, Noto_Sans_Arabic, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { themeInitScript } from '@/hooks/use-theme';
 import { Providers } from './providers';
 import '@/styles/globals.css';
 
-// Variable fonts: weights 650 and 750 from the tokens are available.
+// Variable fonts: Plus Jakarta Sans (display + body, 400–800) and JetBrains Mono (labels, metadata).
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 const notoArabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic', display: 'swap' });
 const kufiArabic = Noto_Kufi_Arabic({ subsets: ['arabic'], variable: '--font-arabic-display', display: 'swap' });
 
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${inter.variable} ${notoArabic.variable} ${kufiArabic.variable}`}
+      className={`${jakarta.variable} ${jetbrains.variable} ${notoArabic.variable} ${kufiArabic.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

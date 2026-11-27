@@ -20,6 +20,7 @@ export interface DataTableProps<T> {
   className?: string;
 }
 
+/** Table in a card (mockup .tablewrap): mono uppercase headers on sunk, hairline rows, sunk row hover. */
 export function DataTable<T>({ columns, rows, rowKey, caption, empty = 'Nothing to show.', className }: DataTableProps<T>) {
   return (
     <div className={cn('paint-card overflow-x-auto rounded-card border border-card-border shadow-card', className)}>
@@ -31,7 +32,7 @@ export function DataTable<T>({ columns, rows, rowKey, caption, empty = 'Nothing 
               <th
                 key={c.key}
                 scope="col"
-                className="whitespace-nowrap border-b border-line px-3 py-2.5 text-start font-semibold text-muted"
+                className="whitespace-nowrap border-b border-line bg-sunk px-3.5 py-[13px] text-start font-mono text-[11px] font-medium uppercase leading-[1.3] tracking-[0.06em] text-muted"
               >
                 {c.header}
               </th>
@@ -41,15 +42,15 @@ export function DataTable<T>({ columns, rows, rowKey, caption, empty = 'Nothing 
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-3 py-2.5 text-center text-muted">
+              <td colSpan={columns.length} className="px-3.5 py-3 text-center text-muted">
                 {empty}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)} className="[&:last-child>td]:border-b-0">
+              <tr key={rowKey(row)} className="[&:hover>td]:bg-sunk [&:last-child>td]:border-b-0">
                 {columns.map((c) => (
-                  <td key={c.key} className={cn('border-b border-line px-3 py-2.5 align-top', c.className)}>
+                  <td key={c.key} className={cn('border-b border-line-2 px-3.5 py-3 align-top transition-colors', c.className)}>
                     {c.cell(row)}
                   </td>
                 ))}

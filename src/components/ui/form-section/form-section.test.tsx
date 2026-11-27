@@ -12,11 +12,11 @@ it('names the section by its title and shows the hint', () => {
   expect(section).toContainElement(screen.getByLabelText('Rules'));
 });
 
-it('uses the agent box for flagged points', () => {
+it('uses the amber box for flagged points', () => {
   render(
     <FormSection title="The agent flagged 1 point to resolve before publishing" tone="agent">
       <span>Deposit amount is unspecified.</span>
     </FormSection>,
   );
-  expect(screen.getByRole('region')).toHaveClass('bg-agent-soft');
+  expect(screen.getByRole('region')).toHaveClass('bg-warning-soft');
 });

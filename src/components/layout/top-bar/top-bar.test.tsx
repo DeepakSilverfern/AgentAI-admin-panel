@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { TopBar } from './top-bar';
 
-it('renders the brand and controls in a banner landmark', () => {
+it('renders the context and controls in a banner landmark', () => {
   render(
-    <TopBar subtitle="Admin portal">
-      <button>Sign out</button>
+    <TopBar context={<span>Marina Crest Residences</span>}>
+      <button>Switch light or dark theme</button>
     </TopBar>,
   );
-  expect(screen.getByRole('banner')).toHaveTextContent('Resident Services');
-  expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  expect(screen.getByRole('banner')).toHaveTextContent('Marina Crest Residences');
+  expect(screen.getByRole('button', { name: 'Switch light or dark theme' })).toBeInTheDocument();
 });
