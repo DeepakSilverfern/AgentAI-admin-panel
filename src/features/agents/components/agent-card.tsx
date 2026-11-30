@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Pill } from '@/components/ui/pill';
@@ -56,6 +57,7 @@ export function AgentCard({ agent, highlighted, busy, selected, canToggle = true
         <Button size="sm" aria-pressed={selected} onClick={() => onViewActions(agent.id)}>
           View actions
         </Button>
+        {canToggle && <Link href={`/agents/builtin/${agent.id}`} className="inline-flex min-h-touch items-center rounded-control border border-btn-border bg-btn px-3 text-small font-semibold text-ink">Edit agent</Link>}
         {canToggle && (
           <Button size="sm" variant={agent.active ? 'secondary' : 'primary'} disabled={busy} onClick={() => onToggle(agent)}>
             {agent.active ? 'Pause agent' : 'Resume agent'}

@@ -9,8 +9,8 @@ export default async function PoliciesLayout({ children }: { children: ReactNode
   return (
     <>
       <PageHeader
-        title="Community policies"
-        description="Agents answer only from published versions and cite them. Drafts never reach residents."
+        title="Knowledge base · community guidance"
+        description="Manage published community guidance and the operational rules linked to your documents."
         actions={<PolicyHeaderActions />}
       />
       {children}

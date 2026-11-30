@@ -16,7 +16,7 @@ export function canUseAdminPanel(roles: readonly Role[]): boolean {
   return roles.some((r) => ADMIN_PANEL_ROLES.includes(r));
 }
 
-export type Screen = 'dashboard' | 'agents' | 'approvals' | 'maintenance' | 'policies' | 'properties' | 'residents' | 'audit';
+export type Screen = 'dashboard' | 'agents' | 'approvals' | 'maintenance' | 'policies' | 'properties' | 'residents' | 'audit' | 'knowledge' | 'connections' | 'workflows' | 'deployments';
 
 const managers: readonly Role[] = ['super_admin', 'property_admin', 'community_manager'];
 
@@ -30,6 +30,10 @@ const screenRoles: Record<Screen, readonly Role[]> = {
   approvals: managers,
   maintenance: [...managers, 'maintenance_supervisor'],
   policies: managers,
+  knowledge: managers,
+  connections: managers,
+  workflows: managers,
+  deployments: managers,
   properties: managers,
   residents: managers,
   audit: managers,

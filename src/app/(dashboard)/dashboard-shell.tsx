@@ -18,7 +18,10 @@ const NAV: Array<{ screen: Screen; href: string; label: string; icon: NavIconNam
   { screen: 'agents', href: '/agents', label: 'AI Agent Centre', icon: 'agents' },
   { screen: 'approvals', href: '/approvals', label: 'Approvals', icon: 'approvals' },
   { screen: 'maintenance', href: '/maintenance', label: 'Maintenance', icon: 'maintenance' },
-  { screen: 'policies', href: '/policies', label: 'Community policies', icon: 'policies' },
+  { screen: 'knowledge', href: '/knowledge', label: 'Knowledge bases', icon: 'policies' },
+  { screen: 'connections', href: '/connections', label: 'Connections', icon: 'connections' },
+  { screen: 'workflows', href: '/workflows', label: 'Workflows', icon: 'agents' },
+  { screen: 'deployments', href: '/deployments', label: 'Deployments', icon: 'connections' },
   { screen: 'properties', href: '/properties', label: 'Properties & Units', icon: 'properties' },
   { screen: 'residents', href: '/residents', label: 'Residents', icon: 'residents' },
   { screen: 'audit', href: '/audit', label: 'Audit log', icon: 'audit' },
@@ -29,6 +32,7 @@ const SUPERVISOR_SUGGESTIONS = ['Which tasks are at risk today?', 'Open maintena
 
 function currentHref(pathname: string): string {
   if (pathname === '/') return '/';
+  if(pathname.startsWith('/policies'))return '/knowledge';
   return NAV.find((n) => n.href !== '/' && (pathname === n.href || pathname.startsWith(`${n.href}/`)))?.href ?? pathname;
 }
 

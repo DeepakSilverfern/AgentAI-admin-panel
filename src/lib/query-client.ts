@@ -20,6 +20,9 @@ export const queryKeys = {
   dashboard: ['dashboard'] as const,
   approvals: ['approvals'] as const,
   agentCentre: ['agent-centre'] as const,
+  agentStudio: ['agent-studio'] as const,
+  knowledge: ['knowledge'] as const,
+  connections: ['connections'] as const,
   /** Prefixed by agentCentre, so invalidating agentCentre also refreshes the feed. */
   agentActions: ['agent-centre', 'actions'] as const,
   policies: ['policies'] as const,

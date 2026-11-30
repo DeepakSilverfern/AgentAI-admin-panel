@@ -23,6 +23,7 @@ const paths = {
     </>
   ),
   maintenance: <path d="M14.7 6.3a4 4 0 00-5.4 5.2L3.6 17.2a1.8 1.8 0 002.6 2.6l5.7-5.7a4 4 0 005.2-5.4l-2.5 2.5-2.3-.4-.4-2.3z" />,
+  connections: <><path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4" /></>,
   policies: (
     <>
       <path d="M5 4h11l3 3v13H5z" />

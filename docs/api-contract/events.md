@@ -14,5 +14,8 @@ Clients authenticate with the same access JWT as HTTP using `auth.token`. The se
 - `onboarding:checklist_updated`: `{ propertyId, caseId, item, status }` to the resident.
 - `agent.step`: `{ propertyId, runId, conversationId, agent, stage, tool?, status, source?, detail? }` to the resident.
 - `handoff:opened`: `{ propertyId, handoffId, conversationId, reason }` to the concierge role.
+- `knowledge:updated`: collection contents or permissions changed; refresh knowledge and agent-source lists.
+- `connections:updated`: connection settings or operation enablement changed; refresh connections and agent API choices.
+- `agent.draft_updated`: `{ propertyId, id }` to property managers when an Agent Studio draft is saved. Drafts do not change live routing.
 - `agent:updated`: `{ propertyId, agent, active }` to property admins, community managers and the concierge desk when an agent is paused or resumed.
 - `preferences:updated`: `{ propertyId, muted }` to the user, so every signed-in app applies the change.
